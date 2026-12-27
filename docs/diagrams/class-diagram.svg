@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1290" height="890" viewBox="0 0 1290 890" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="BrioTrain class diagram">
+<title>BrioTrain class diagram</title>
+<defs><marker id="arrow-444444-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#444444"/></marker><marker id="open-444444-start" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1L11 6L1 11" fill="none" stroke="#444444" stroke-width="1.6"/></marker><marker id="arrow-444444-end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444444"/></marker><marker id="open-444444-end" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11" fill="none" stroke="#444444" stroke-width="1.6"/></marker><marker id="diamond-444444-start" viewBox="0 0 18 10" refX="0" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 5L9 0L18 5L9 10z" fill="#444444"/></marker><marker id="arrow-b85450-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b85450"/></marker><marker id="open-b85450-start" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1L11 6L1 11" fill="none" stroke="#b85450" stroke-width="1.6"/></marker><marker id="arrow-b85450-end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b85450"/></marker><marker id="open-b85450-end" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11" fill="none" stroke="#b85450" stroke-width="1.6"/></marker><marker id="diamond-b85450-start" viewBox="0 0 18 10" refX="0" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 5L9 0L18 5L9 10z" fill="#b85450"/></marker><marker id="arrow-3b6fb0-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3b6fb0"/></marker><marker id="open-3b6fb0-start" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1L11 6L1 11" fill="none" stroke="#3b6fb0" stroke-width="1.6"/></marker><marker id="arrow-3b6fb0-end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3b6fb0"/></marker><marker id="open-3b6fb0-end" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11" fill="none" stroke="#3b6fb0" stroke-width="1.6"/></marker><marker id="diamond-3b6fb0-start" viewBox="0 0 18 10" refX="0" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 5L9 0L18 5L9 10z" fill="#3b6fb0"/></marker><marker id="arrow-4f8a3c-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4f8a3c"/></marker><marker id="open-4f8a3c-start" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1L11 6L1 11" fill="none" stroke="#4f8a3c" stroke-width="1.6"/></marker><marker id="arrow-4f8a3c-end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f8a3c"/></marker><marker id="open-4f8a3c-end" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11" fill="none" stroke="#4f8a3c" stroke-width="1.6"/></marker><marker id="diamond-4f8a3c-start" viewBox="0 0 18 10" refX="0" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 5L9 0L18 5L9 10z" fill="#4f8a3c"/></marker></defs>
+<rect width="1290" height="890" fill="#ffffff"/>
+<rect x="340" y="40" width="250" height="148" fill="#ffffff" stroke="#d6b656" stroke-width="1.5"/><rect x="340" y="40" width="250" height="44" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="465.0" y="57" font-size="11" text-anchor="middle" fill="#222222">«module»</text>
+<text x="465.0" y="74" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">main.cpp</text>
+<text x="348" y="102" font-size="12" text-anchor="start" fill="#222222">- motor: Motor</text>
+<text x="348" y="118" font-size="12" text-anchor="start" fill="#222222">- headlight: Headlight</text>
+<text x="348" y="134" font-size="12" text-anchor="start" fill="#222222">- wifi: TrainWifi</text>
+<path d="M340 144H590" stroke="#d6b656" stroke-width="1.5"/>
+<text x="348" y="162" font-size="12" text-anchor="start" fill="#222222">+ setup()</text>
+<text x="348" y="178" font-size="12" text-anchor="start" fill="#222222">+ loop()</text>
+<rect x="50" y="270" width="240" height="244" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.5"/><rect x="50" y="270" width="240" height="28" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="170.0" y="288" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">Motor</text>
+<text x="58" y="316" font-size="12" text-anchor="start" fill="#222222">- _target: atomic&lt;int&gt;</text>
+<text x="58" y="332" font-size="12" text-anchor="start" fill="#222222">- _stopNow: atomic&lt;bool&gt;</text>
+<text x="58" y="348" font-size="12" text-anchor="start" fill="#222222">- _lastContact: atomic&lt;uint32_t&gt;</text>
+<text x="58" y="364" font-size="12" text-anchor="start" fill="#222222">- _speed: float</text>
+<text x="58" y="380" font-size="12" text-anchor="start" fill="#222222">- _lastUpdate: uint32_t</text>
+<path d="M50 390H290" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="58" y="408" font-size="12" text-anchor="start" fill="#222222">+ begin()</text>
+<text x="58" y="424" font-size="12" text-anchor="start" fill="#222222">+ update()</text>
+<text x="58" y="440" font-size="12" text-anchor="start" fill="#222222">+ setTarget(percent: int)</text>
+<text x="58" y="456" font-size="12" text-anchor="start" fill="#222222">+ stop()</text>
+<text x="58" y="472" font-size="12" text-anchor="start" fill="#222222">+ keepAlive()</text>
+<text x="58" y="488" font-size="12" text-anchor="start" fill="#222222">+ target(): int</text>
+<text x="58" y="504" font-size="12" text-anchor="start" fill="#222222">- write(percent: float)</text>
+<rect x="340" y="270" width="250" height="180" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.5"/><rect x="340" y="270" width="250" height="28" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="465.0" y="288" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">Headlight</text>
+<text x="348" y="316" font-size="12" text-anchor="start" fill="#222222">- _on: atomic&lt;bool&gt;</text>
+<text x="348" y="332" font-size="12" text-anchor="start" fill="#222222">- _color: atomic&lt;uint32_t&gt;</text>
+<text x="348" y="348" font-size="12" text-anchor="start" fill="#222222">- _changed: atomic&lt;bool&gt;</text>
+<path d="M340 358H590" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="348" y="376" font-size="12" text-anchor="start" fill="#222222">+ begin()</text>
+<text x="348" y="392" font-size="12" text-anchor="start" fill="#222222">+ update()</text>
+<text x="348" y="408" font-size="12" text-anchor="start" fill="#222222">+ set(on: bool, rgb: uint32_t)</text>
+<text x="348" y="424" font-size="12" text-anchor="start" fill="#222222">+ isOn(): bool</text>
+<text x="348" y="440" font-size="12" text-anchor="start" fill="#222222">+ color(): uint32_t</text>
+<rect x="640" y="270" width="320" height="308" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.5"/><rect x="640" y="270" width="320" height="28" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="800.0" y="288" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">TrainWifi</text>
+<text x="648" y="316" font-size="12" text-anchor="start" fill="#222222">- _dns: DNSServer</text>
+<text x="648" y="332" font-size="12" text-anchor="start" fill="#222222">- _prefs: Preferences</text>
+<text x="648" y="348" font-size="12" text-anchor="start" fill="#222222">- _mutex: std::mutex</text>
+<text x="648" y="364" font-size="12" text-anchor="start" fill="#222222">- _ssid, _password: String</text>
+<text x="648" y="380" font-size="12" text-anchor="start" fill="#222222">- _newSsid, _newPassword: String</text>
+<text x="648" y="396" font-size="12" text-anchor="start" fill="#222222">- _requestPending: atomic&lt;bool&gt;</text>
+<text x="648" y="412" font-size="12" text-anchor="start" fill="#222222">- _state: atomic&lt;State&gt;</text>
+<text x="648" y="428" font-size="12" text-anchor="start" fill="#222222">- _stateSince: uint32_t</text>
+<path d="M640 438H960" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="648" y="456" font-size="12" text-anchor="start" fill="#222222">+ begin()</text>
+<text x="648" y="472" font-size="12" text-anchor="start" fill="#222222">+ update()</text>
+<text x="648" y="488" font-size="12" text-anchor="start" fill="#222222">+ configure(ssid: String, password: String)</text>
+<text x="648" y="504" font-size="12" text-anchor="start" fill="#222222">+ forget()</text>
+<text x="648" y="520" font-size="12" text-anchor="start" fill="#222222">+ state(): State</text>
+<text x="648" y="536" font-size="12" text-anchor="start" fill="#222222">+ ssid(): String</text>
+<text x="648" y="552" font-size="12" text-anchor="start" fill="#222222">- applyRequest()</text>
+<text x="648" y="568" font-size="12" text-anchor="start" fill="#222222">- connect()</text>
+<rect x="1060" y="285" width="190" height="44" fill="#ffffff" stroke="#888888" stroke-width="1.5"/><rect x="1060" y="285" width="190" height="44" fill="#f5f5f5" stroke="#888888" stroke-width="1.5"/>
+<text x="1155.0" y="302" font-size="11" text-anchor="middle" fill="#222222">«library»</text>
+<text x="1155.0" y="319" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">DNSServer</text>
+<rect x="1060" y="365" width="190" height="44" fill="#ffffff" stroke="#888888" stroke-width="1.5"/><rect x="1060" y="365" width="190" height="44" fill="#f5f5f5" stroke="#888888" stroke-width="1.5"/>
+<text x="1155.0" y="382" font-size="11" text-anchor="middle" fill="#222222">«library»</text>
+<text x="1155.0" y="399" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">Preferences</text>
+<rect x="1060" y="450" width="190" height="120" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.5"/><rect x="1060" y="450" width="190" height="44" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="1155.0" y="467" font-size="11" text-anchor="middle" fill="#222222">«enumeration»</text>
+<text x="1155.0" y="484" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">TrainWifi::State</text>
+<text x="1068" y="512" font-size="12" text-anchor="start" fill="#222222">NotConfigured</text>
+<text x="1068" y="528" font-size="12" text-anchor="start" fill="#222222">Connecting</text>
+<text x="1068" y="544" font-size="12" text-anchor="start" fill="#222222">Connected</text>
+<text x="1068" y="560" font-size="12" text-anchor="start" fill="#222222">Failed</text>
+<rect x="340" y="665" width="250" height="180" fill="#ffffff" stroke="#d6b656" stroke-width="1.5"/><rect x="340" y="665" width="250" height="44" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="465.0" y="682" font-size="11" text-anchor="middle" fill="#222222">«module»</text>
+<text x="465.0" y="699" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">WebUi</text>
+<text x="348" y="727" font-size="12" text-anchor="start" fill="#222222">- server: AsyncWebServer</text>
+<path d="M340 737H590" stroke="#d6b656" stroke-width="1.5"/>
+<text x="348" y="755" font-size="12" text-anchor="start" fill="#222222">+ startWebUi(motor, headlight, wifi)</text>
+<text x="348" y="771" font-size="12" text-anchor="start" fill="#222222">- sendJson(request, doc)</text>
+<text x="348" y="787" font-size="12" text-anchor="start" fill="#222222">- field(request, name, value): bool</text>
+<text x="348" y="803" font-size="12" text-anchor="start" fill="#222222">- parseNumber(text, base, value): bool</text>
+<text x="348" y="819" font-size="12" text-anchor="start" fill="#222222">- stateName(state): string</text>
+<text x="348" y="835" font-size="12" text-anchor="start" fill="#222222">- sendScan(request)</text>
+<rect x="690" y="720" width="190" height="44" fill="#ffffff" stroke="#888888" stroke-width="1.5"/><rect x="690" y="720" width="190" height="44" fill="#f5f5f5" stroke="#888888" stroke-width="1.5"/>
+<text x="785.0" y="737" font-size="11" text-anchor="middle" fill="#222222">«library»</text>
+<text x="785.0" y="754" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">AsyncWebServer</text>
+<rect x="980" y="665" width="270" height="88" fill="#ffffff" stroke="#d6b656" stroke-width="1.5"/><rect x="980" y="665" width="270" height="44" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="1115.0" y="682" font-size="11" text-anchor="middle" fill="#222222">«constants»</text>
+<text x="1115.0" y="699" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">config.h</text>
+<text x="988" y="727" font-size="12" text-anchor="start" fill="#222222">Pins, voltages, network names, timing</text>
+<text x="988" y="743" font-size="12" text-anchor="start" fill="#222222">Used by Motor, Headlight and TrainWifi</text>
+<text x="50" y="874" font-size="12" text-anchor="start" fill="#444444">Filled diamond: owns the object. Dashed arrow: uses it. + public, - private to the class or file.</text>
+<path d="M400 188 L400 230 L170 230 L170 270" fill="none" stroke="#444444" stroke-width="1.8" marker-start="url(#diamond-444444-start)"/>
+<path d="M465 188 L465 270" fill="none" stroke="#444444" stroke-width="1.8" marker-start="url(#diamond-444444-start)"/>
+<path d="M530 188 L530 230 L800 230 L800 270" fill="none" stroke="#444444" stroke-width="1.8" marker-start="url(#diamond-444444-start)"/>
+<path d="M960 307 L1060 307" fill="none" stroke="#444444" stroke-width="1.8" marker-start="url(#diamond-444444-start)"/>
+<path d="M960 387 L1060 387" fill="none" stroke="#444444" stroke-width="1.8" marker-start="url(#diamond-444444-start)"/>
+<path d="M960 500 L1060 500" fill="none" stroke="#444444" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#open-444444-end)"/>
+<rect x="990.25" y="477.0" width="39.5" height="16" fill="#ffffff"/>
+<text x="1010" y="489.0" font-size="12" text-anchor="middle" fill="#444444">«use»</text>
+<path d="M590 742 L690 742" fill="none" stroke="#444444" stroke-width="1.8" marker-start="url(#diamond-444444-start)"/>
+<path d="M400 665 L400 620 L170 620 L170 514" fill="none" stroke="#444444" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#open-444444-end)"/>
+<rect x="265.25" y="612.0" width="39.5" height="16" fill="#ffffff"/>
+<text x="285" y="624.0" font-size="12" text-anchor="middle" fill="#444444">«use»</text>
+<path d="M465 665 L465 450" fill="none" stroke="#444444" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#open-444444-end)"/>
+<rect x="445.25" y="552.0" width="39.5" height="16" fill="#ffffff"/>
+<text x="465" y="564.0" font-size="12" text-anchor="middle" fill="#444444">«use»</text>
+<path d="M530 665 L530 620 L800 620 L800 578" fill="none" stroke="#444444" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#open-444444-end)"/>
+<rect x="645.25" y="612.0" width="39.5" height="16" fill="#ffffff"/>
+<text x="665" y="624.0" font-size="12" text-anchor="middle" fill="#444444">«use»</text>
+<path d="M340 114 L22 114 L22 760 L340 760" fill="none" stroke="#444444" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#open-444444-end)"/>
+<rect x="138.2" y="752.0" width="83.6" height="16" fill="#ffffff"/>
+<text x="180" y="764.0" font-size="12" text-anchor="middle" fill="#444444">startWebUi()</text>
+</svg>

@@ -1,0 +1,19 @@
+# PlatformIO
+.pio/
+software/.vscode/
+
+# KiCad
+*-backups/
+*.kicad_prl
+fp-info-cache
+*.lck
+
+# CAD / slicer
+*.FCBak
+*.FCStd1
+*.gcode
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

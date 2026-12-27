@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrioTrain</title>
+<link rel="icon" href="data:,">
+<!-- Everything is in this one file, because phones on the train's own network
+     have no internet access to load anything else from. -->
+<style>
+  /* Colors, with a second set for phones in dark mode */
+  :root { color-scheme: light dark; --red: #c8201f; --card: #fff; --bg: #f1e6d3; --text: #2b2118; }
+  @media (prefers-color-scheme: dark) { :root { --card: #30271f; --bg: #1d1712; --text: #f3e9da; } }
+  * { box-sizing: border-box; }
+  /* Page layout: one narrow column that fits a phone */
+  body { margin: 0 auto; max-width: 30rem; padding: 1rem; background: var(--bg); color: var(--text);
+         font: 1rem/1.4 system-ui, sans-serif; }
+  h1 { margin: 0 0 .75rem; font-size: 1.5rem; }
+  section, details { background: var(--card); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
+  summary { font-weight: 600; cursor: pointer; }
+  /* Form controls, at least 44 pixels high so they are easy to hit */
+  button, select, input:not([type]), input[type=password] { font: inherit; width: 100%; min-height: 2.75rem;
+         margin-top: .5rem; padding: 0 .75rem; border-radius: 8px; border: 1px solid #8888; }
+  button { cursor: pointer; }
+  /* Driving controls: STOP is deliberately the largest target. touch-action
+     keeps the page from scrolling while the slider is dragged. */
+  #stop { min-height: 4.5rem; border: 0; background: var(--red); color: #fff; font-size: 1.5rem; font-weight: 700; }
+  #speed { width: 100%; height: 3.5rem; margin: 0; accent-color: var(--red); touch-action: none; }
+  #readout { text-align: center; font-size: 1.5rem; font-weight: 600; }
+  /* Items side by side */
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  #color { width: 5rem; height: 2.75rem; padding: 2px; }
+  #on { width: 1.5rem; height: 1.5rem; }
+  label { display: block; margin-top: .75rem; }
+  .row label { margin: 0; }
+  #link { color: var(--red); font-weight: 600; min-height: 1.4em; margin: 0 0 .5rem; }
+</style>
+</head>
+<body>
+<h1>BrioTrain</h1>
+<!-- Shows a warning when the train does not answer -->
+<p id="link" role="status"></p>
+
+<!-- Driving: the middle of the slider is standstill -->
+<section>
+  <div id="readout">Stopped</div>
+  <input id="speed" type="range" min="-100" max="100" step="5" value="0" aria-label="Speed and direction">
+  <div class="row"><span>&#9664; Reverse</span><span>Forward &#9654;</span></div>
+  <button id="stop">STOP</button>
+</section>
+
+<!-- Front LED: on/off and color -->
+<section class="row">
+  <label for="on">Headlight</label>
+  <input id="on" type="checkbox">
+  <input id="color" type="color" aria-label="Headlight color">
+</section>
+
+<!-- Home network setup, folded away because it is rarely needed -->
+<details>
+  <summary>Wi-Fi setup</summary>
+  <p id="wifi"></p>
+  <button id="scan">Search for networks</button>
+  <form id="join">
+    <select id="found" hidden aria-label="Networks found"></select>
+    <label>Network name <input id="ssid" maxlength="32" required autocapitalize="none" autocorrect="off"></label>
+    <label>Password <input id="password" type="password" maxlength="63" autocomplete="off"></label>
+    <button>Connect</button>
+  </form>
+  <button id="forget">Forget saved network</button>
+  <p id="message" role="status"></p>
+</details>
+
+<script>
+// Short helper: $("speed") finds the element with id="speed".
+const $ = id => document.getElementById(id);
+let driving = false;   // this phone gave the last drive command
+let commands = 0;      // lets us ignore status replies older than a command
+let wanted = null;     // newest speed not yet sent
+let sending = false;
+
+// Sends a request to the train. With "form" it is a POST with those fields,
+// otherwise a GET. Gives up after 4 seconds and throws an error on failure.
+async function call(path, form) {
+  const options = { signal: AbortSignal.timeout(4000) };
+  if (form) { options.method = 'POST'; options.body = new URLSearchParams(form); }
+  const reply = await fetch(path, options);
+  if (!reply.ok) throw new Error(await reply.text());
+  return reply;
+}
+
+// Updates the slider and the text above it.
+function showSpeed(speed) {
+  $('speed').value = speed;
+  $('readout').textContent = speed === 0 ? 'Stopped' : (speed > 0 ? 'Forward ' : 'Reverse ') + Math.abs(speed) + ' %';
+}
+
+// Send one command at a time and always finish with the newest one.
+async function drive(speed) {
+  // Show the new speed at once; sending may take a moment.
+  commands++;
+  driving = speed !== 0;
+  wanted = speed;
+  showSpeed(speed);
+  // A command is already on its way. The loop below will pick up "wanted" when it
+  // is done, so dragging the slider does not build up a queue.
+  if (sending) return;
+  sending = true;
+  while (wanted !== null) {
+    const next = wanted;
+    wanted = null;
+    // A failed stop is retried until it gets through or a newer command replaces
+    // it. Other failures are ignored: the train's own timeout is the safety net.
+    try { await (next === 0 ? call('/api/stop', {}) : call('/api/drive', { speed: next })); }
+    catch { if (next === 0 && wanted === null) { wanted = 0; await new Promise(r => setTimeout(r, 200)); } }
+  }
+  sending = false;
+}
+
+$('speed').oninput = () => drive(Number($('speed').value));
+$('stop').onclick = () => drive(0);
+
+// Sends the headlight switch and color together.
+async function light() {
+  commands++;
+  try { await call('/api/light', { on: $('on').checked ? 1 : 0, color: $('color').value }); } catch {}
+}
+$('on').onchange = light;
+$('color').onchange = light;
+
+// Fetches the status once a second. This also shows changes made from another
+// phone, and tells the train that the driver is still here.
+async function poll() {
+  const before = commands;
+  try {
+    const status = await (await call('/api/status' + (driving ? '?driving=1' : ''))).json();
+    $('link').textContent = '';
+    // Skip the reply if the user did something while it was on its way, otherwise
+    // the slider would jump back for a moment.
+    if (before === commands && !sending) {
+      // The train was stopped, by another phone or by its safety timeout.
+      if (status.speed === 0) driving = false;
+      showSpeed(status.speed);
+      $('on').checked = status.light.on;
+      // Do not change the color while the user is choosing one.
+      if (document.activeElement !== $('color')) $('color').value = status.light.color;
+    }
+    const { state, ssid, ip } = status.wifi;
+    $('wifi').textContent = {
+      not_configured: 'No home network saved.',
+      connecting: `Connecting to ${ssid}…`,
+      connected: `Connected to ${ssid}. Address there: http://briotrain.local or http://${ip}`,
+      failed: `Could not reach ${ssid}. Check the name and password.`
+    }[state];
+    $('forget').hidden = state === 'not_configured';
+  } catch {
+    $('link').textContent = 'No contact with the train';
+  }
+  // Start the next round only when this one is finished, so slow replies never
+  // overlap.
+  setTimeout(poll, 1000);
+}
+poll();
+
+// Searches for networks. The first request starts the search, then we ask again
+// every second until the result is ready.
+$('scan').onclick = async () => {
+  $('scan').disabled = true;
+  $('message').textContent = 'Searching…';
+  let networks = [];
+  for (let i = 0; i < 15; i++) {
+    try {
+      const result = await (await call('/api/wifi/scan')).json();
+      if (!result.scanning) { networks = result.networks; break; }
+    } catch {}
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  // Strongest first, without duplicates and hidden networks.
+  const names = [...new Set(networks.sort((a, b) => b.rssi - a.rssi).map(n => n.ssid).filter(Boolean))];
+  // new Option() treats names as plain text, so a strange network name cannot
+  // inject HTML into the page.
+  $('found').replaceChildren(new Option('Choose a network', ''), ...names.map(n => new Option(n, n)));
+  $('found').hidden = names.length === 0;
+  $('message').textContent = names.length ? '' : 'No networks found. Try again.';
+  $('scan').disabled = false;
+};
+// Copy the chosen network to the name field, which can also be typed in.
+$('found').onchange = () => { $('ssid').value = $('found').value; };
+
+// Saves the home network. preventDefault() stops the browser from reloading.
+$('join').onsubmit = async event => {
+  event.preventDefault();
+  try {
+    await call('/api/wifi/connect', { ssid: $('ssid').value, password: $('password').value });
+    $('password').value = '';
+    $('message').textContent = 'Saved. Your phone may lose the BrioTrain network for a moment; join it again if needed.';
+  } catch (error) { $('message').textContent = error.message; }
+};
+// Removes the saved home network.
+$('forget').onclick = async () => {
+  try { await call('/api/wifi/forget', {}); $('message').textContent = 'Forgotten.'; }
+  catch (error) { $('message').textContent = error.message; }
+};
+</script>
+</body>
+</html>

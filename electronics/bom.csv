@@ -1,0 +1,13 @@
+Item,Qty,Description,Notes
+1,1,Seeed Studio XIAO ESP32-S3,With antenna
+2,1,"Li-ion or LiPo cell, 3.7 V",Must have a protection circuit; size to be decided
+3,1,DC/DC boost module set to 9 V,Input down to 3.0 V; rated for at least 3 A input current
+4,1,DRV8871 motor driver module,RILIM about 62-68 kilohm for a 1 A limit
+5,2,"DC gear motor, 6 V",One per axle; type to be decided
+6,1,WS2812 RGB LED,Powered from the cell; data on D8
+7,1,Resistor 330 ohm,R1; in series with the WS2812 data line
+8,1,Power switch,S1; rated for at least 3 A
+9,1,"Capacitor 47 uF, 16 V or higher",C2; DRV8871 supply
+10,1,"Capacitor 470 uF, 6.3 V or higher",C1; boost input
+11,4,Capacitor 0.1 uF,"C3-C6; DRV8871 supply, WS2812 supply and one across each motor"
+12,1,"Stranded wire, 22, 24, 26 and 28 AWG",Colors and sizes in the cable list in docs/design-description.md
