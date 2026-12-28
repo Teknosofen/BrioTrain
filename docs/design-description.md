@@ -4,7 +4,7 @@
 | --- | --- |
 | Status | Second draft, 2026-12-28 |
 | Electronics | Designed, not built |
-| Mechanics | Drawn, collision-checked on the computer; current version not test printed |
+| Mechanics | Drawn and collision-checked, but with the earlier motor driver and boost converter |
 | Firmware | Runs on the XIAO, web page works; motors and LED not tested |
 
 ## 1. Purpose
@@ -21,8 +21,8 @@ For driving it, see the [user guide](user-guide.md).
 | 2 | Controlled over Wi-Fi without an app | Web page served by the train |
 | 3 | Works without any other network | Own access point, no password |
 | 4 | Can join a home network, set up from the phone | Wi-Fi setup on the web page |
-| 5 | Reached by name | `http://briotrain.local` |
-| 6 | Speed control in both directions, both axles driven | DRV8871 and two motors |
+| 5 | Reached by name, also with several trains | Own name for each train, such as `http://emma.local` |
+| 6 | Speed control in both directions, both axles driven | DRV8833 and two motors |
 | 7 | Front light in any color | Adafruit 1938 RGB LED |
 | 8 | Rechargeable over USB-C | Li-ion charger on the XIAO |
 | 9 | Stops if the phone loses contact | 3 second timeout in the firmware |
@@ -36,9 +36,8 @@ For driving it, see the [user guide](user-guide.md).
 | XIAO ESP32-C3 | Runs the firmware and Wi-Fi, charges the cell, makes 3.3 V for itself |
 | Li-ion cell | Single 18650 cell, 3.0-4.2 V, with built-in protection, in the battery wagon |
 | Power switch | Disconnects the cell from everything |
-| DC/DC boost | Raises the cell voltage to 9 V for the motor driver |
-| DRV8871 | Drives both motors, connected in parallel, in either direction |
-| Motors | One per axle; the firmware assumes 6 V types |
+| DRV8833 | Drives the motors in either direction, one bridge for each |
+| Motors | One per axle; N20 worm gear type, 3 V, 42:1, 95 rpm |
 | WS2812 (Adafruit 1938) | Front RGB LED, 5 mm round, one data wire |
 
 Every cable and component value is in section 3. More background is in the
@@ -46,15 +45,17 @@ Every cable and component value is in section 3. More background is in the
 
 ### Design choices
 
-**9 V boost.** The DRV8871 needs at least 6.5 V, which a single cell cannot give.
-The firmware limits the PWM to 67 %, so 6 V motors get at most 6 V on average.
+**Motors straight from the cell.** The motors are rated for 3 V and tolerate the cell's
+3.0-4.2 V. The DRV8833 works from 2.7 V, so no boost converter is needed. An earlier
+design with a DRV8871 needed 9 V from an XL6009 converter, which turned out to require
+at least 5 V in. If the train is too weak, an MT3608 converter can be added; see the
+[electronics notes](../electronics/README.md#reserve-more-motor-voltage).
 
-**One driver for both motors.** The axles run on the same track and must turn
-together, so separate control would add parts without benefit.
+**Same signals to both motors.** The axles run on the same track and must turn
+together, so separate control would add wires without benefit.
 
-**LED supplied from the cell.** The XIAO's 5V pin has no voltage on battery, and
-9 V would destroy the LED. At cell voltage, the 3.3 V data signal also needs no
-level shifter.
+**LED supplied from the cell.** The XIAO's 5V pin has no voltage on battery. At
+cell voltage, the 3.3 V data signal also needs no level shifter.
 
 **Cell in a wagon.** An 18650 cell does not fit in the locomotive with the motors and
 boards. A two-pole connector, J1, joins the two vehicles.
@@ -62,38 +63,34 @@ boards. A two-pole connector, J1, joins the two vehicles.
 **Switch before everything.** The train draws nothing when off. The consequence is
 that it must be switched on to charge.
 
-**Alternative.** A DRV8833 with 3 V motors would remove the boost converter. See
-[the comparison](../electronics/README.md#alternative-without-a-boost-converter).
-
 ## 3. Detailed hardware description
 
 ![Wiring diagram](diagrams/hardware-wiring.svg)
 
 ### Cable list
 
-Colors are suggestions. The rule behind them: red is cell voltage, orange is 9 V
-and black is ground, so that 9 V is never mistaken for cell voltage. Use flexible
+Colors are suggestions. The rule behind them: red is cell voltage, orange is 3.3 V
+and black is ground. Use flexible
 stranded wire, preferably with silicone insulation.
 
 | No. | From | To | Color | Size | Carries |
 | --- | --- | --- | --- | --- | --- |
 | W1 | Cell + | Switch S1, input, through J1 | Red | 22 AWG | All battery current |
 | W2 | Cell - | Common ground point, through J1 | Black | 22 AWG | All battery current |
-| W3 | Switch S1, output | Boost IN+ | Red | 22 AWG | Motor power |
+| W3 | Switch S1, output | DRV8833 VCC | Red | 22 AWG | Motor power |
 | W4 | Switch S1, output | XIAO BAT+ | Red | 26 AWG | XIAO supply and charging |
 | W5 | Switch S1, output | LED, +5V leg | Red | 26 AWG | LED supply |
-| W6 | Common ground point | Boost IN- | Black | 22 AWG | Motor power return |
+| W6 | Common ground point | DRV8833 GND | Black | 22 AWG | Motor power return |
 | W7 | Common ground point | XIAO BAT- | Black | 26 AWG | XIAO ground |
 | W8 | Common ground point | LED, ground leg | Black | 26 AWG | LED ground |
-| W9 | Boost OUT+ | DRV8871 VM | Orange | 24 AWG | 9 V |
-| W10 | Boost OUT- | DRV8871 GND | Black | 24 AWG | 9 V return |
-| W11 | XIAO D1 | DRV8871 IN1 | Yellow | 28 AWG | Motor signal |
-| W12 | XIAO D2 | DRV8871 IN2 | Green | 28 AWG | Motor signal |
-| W13 | XIAO D10 | LED, data in leg, through R1 | Blue | 28 AWG | LED data |
-| W14 | DRV8871 OUT1 | Motor 1 + | Brown | 24 AWG | Motor current |
-| W15 | DRV8871 OUT2 | Motor 1 - | Violet | 24 AWG | Motor current |
-| W16 | DRV8871 OUT1 | Motor 2 + | Brown | 24 AWG | Motor current |
-| W17 | DRV8871 OUT2 | Motor 2 - | Violet | 24 AWG | Motor current |
+| W9 | XIAO 3V3 | DRV8833 EEP | Orange | 28 AWG | Wakes the driver; only if needed |
+| W10 | XIAO D1 | DRV8833 IN1 and IN3 | Yellow | 28 AWG | Motor signal |
+| W11 | XIAO D2 | DRV8833 IN2 and IN4 | Green | 28 AWG | Motor signal |
+| W12 | XIAO D10 | LED, data in leg, through R1 | Blue | 28 AWG | LED data |
+| W13 | DRV8833 OUT1 | Motor 1 + | Brown | 24 AWG | Motor current |
+| W14 | DRV8833 OUT2 | Motor 1 - | Violet | 24 AWG | Motor current |
+| W15 | DRV8833 OUT3 | Motor 2 + | Brown | 24 AWG | Motor current |
+| W16 | DRV8833 OUT4 | Motor 2 - | Violet | 24 AWG | Motor current |
 
 22 AWG is about 0.33 mm², 24 AWG 0.2 mm², 26 AWG 0.13 mm² and 28 AWG 0.08 mm².
 
@@ -108,23 +105,21 @@ must be polarized, so that it cannot be connected backwards, and rated for at le
 
 | Location | Needed? | Value and reason |
 | --- | --- | --- |
-| R1, in W13 close to the LED | Yes | 330 ohm, 1/8 W or more. Dampens reflections and protects the data input |
-| W11 and W12, motor signals | No | The DRV8871 inputs accept 3.3 V directly, and have built-in 100 kilohm pulldowns that keep the motors off while the XIAO starts |
+| R1, in W12 close to the LED | Yes | 330 ohm, 1/8 W or more. Dampens reflections and protects the data input |
+| W10 and W11, motor signals | No | The DRV8833 inputs accept 3.3 V directly, and have built-in pulldowns that keep the motors off while the XIAO starts |
 | LED supply | No | The LED controls its own current |
-| Motor cables | No | The DRV8871 limits the current; a resistor would only waste power |
-| RILIM, on the DRV8871 module | Check | 62-68 kilohm gives a limit of about 1 A for both motors together. Replace the module's resistor if it is lower |
+| Motor cables | No | A resistor would only waste power |
 
 ### Capacitors
 
 | No. | Value | Location | Purpose |
 | --- | --- | --- | --- |
-| C1 | 470 uF, 6.3 V or higher | Boost IN+ to IN- | Supports the cell when the motors start |
-| C2 | 47 uF, 16 V or higher | DRV8871 VM to GND | Supplies motor current peaks |
-| C3 | 0.1 uF ceramic | DRV8871 VM to GND | Removes fast noise; skip if the module has one |
-| C4 | 0.1 uF ceramic | LED, +5V leg to ground leg | Removes fast noise |
-| C5, C6 | 0.1 uF ceramic | Across each motor's terminals | Reduces radio noise from the brushes |
+| C1 | 470 uF, 6.3 V or higher | DRV8833 VCC to GND | Supports the cell when the motors start |
+| C2 | 0.1 uF ceramic | DRV8833 VCC to GND | Removes fast noise; skip if the module has one |
+| C3 | 0.1 uF ceramic | LED, +5V leg to ground leg | Removes fast noise |
+| C4, C5 | 0.1 uF ceramic | Across each motor's terminals | Reduces radio noise from the brushes |
 
-C1 and C2 are polarized: the side marked minus goes to ground.
+C1 is polarized: the side marked minus goes to ground.
 
 ### Terminals to get right
 
@@ -133,20 +128,19 @@ C1 and C2 are polarized: the side marked minus goes to ground.
   Reversed polarity can destroy the board.
 - **LED, Adafruit 1938:** the legs are, in order, data in, +5V, ground (the longest)
   and data out. Leave data out unconnected.
-- **Boost converter:** never connect its output to the XIAO or the LED.
+- **DRV8833, EEP pin:** it must be high for the motors to run. Measure it before
+  fitting W9, as described in the electronics notes. Leave the ULT pin unconnected.
 - **Motors:** if one turns the wrong way, swap its two wires. If both do, set
   `MOTOR_REVERSED` in `config.h` instead.
 
 ### Assembly order
 
-1. Check the DRV8871 module's RILIM resistor.
-2. Feed the boost converter alone from the cell or a lab supply, set its output to
-   9.0 V, and disconnect it.
-3. Program the XIAO over USB before anything else is connected to it.
-4. Solder all cables with the cell out of its holder, USB unplugged and S1 off.
-5. Measure for short circuits from cell voltage to ground and from 9 V to ground.
-6. Insulate every joint. Insert the cell and measure the polarity at J1, then connect it.
-7. Switch on with the wheels off the ground and test at low speed.
+1. Power the DRV8833 module alone and measure EEP, to see whether W9 is needed.
+2. Program the XIAO over USB before anything else is connected to it.
+3. Solder all cables with the cell out of its holder, USB unplugged and S1 off.
+4. Measure for short circuits from cell voltage to ground.
+5. Insulate every joint. Insert the cell and measure the polarity at J1, then connect it.
+6. Switch on with the wheels off the ground and test at low speed.
 
 With USB connected, parts of the circuit are live even with S1 off. Do not drive while
 charging.
@@ -172,19 +166,22 @@ locomotive's wheels is only 0.04 mm.
 
 ![Placement of the parts in the locomotive](../mechanics/cad/bilder/lok_genomskarning.png)
 
+The picture still shows the earlier DRV8871 board, on the cab wall, and the boost
+converter in the boiler. Neither is used any more. The holder for the DRV8833 will be
+drawn when the module has been measured.
+
 | Part | Placement |
 | --- | --- |
 | Motors | In the chassis, one lying at the front axle and one standing at the rear axle |
 | XIAO | Upright along the left cab wall, USB port to the rear, buttons and antenna connector to the front |
-| DRV8871 | Upright along the right cab wall |
-| Boost converter | Flat on the chassis, inside the boiler |
+| DRV8833 | Place not drawn yet |
 | Antenna | Flat in a pocket in the roof, above the motors and boards |
-| LED | In a 5.3 mm hole at the front; bend the legs within 3 mm of its base |
+| LED | In a 5.3 mm hole at the front; bend the legs close to its base |
 | Cell | In a holder in the wagon |
 | TP4056 charger | Not used, but the wagon has space and a USB opening for one |
 
 The XIAO is held at its corners by the body and by a separate part, `xiao_stod`.
-There is about 2.5 mm behind the XIAO and the DRV8871 for solder joints.
+There is about 2.5 mm behind it for solder joints.
 
 If a TP4056 is fitted later, never charge through it and the XIAO at the same time.
 
@@ -197,7 +194,7 @@ motors and axles, so that a widened first layer does not block the parts.
 1. Fit the motors in the chassis.
 2. Fit `xiao_stod`, with at most a drop of hot glue. It covers the rear axle slot,
    so the rear motor cannot be removed with it in place.
-3. Push the XIAO and DRV8871 into the body from below.
+3. Push the XIAO into the body from below.
 4. Lower the body onto the chassis and fasten it with screws.
 5. Put the antenna in the roof with its solder joint to the rear, connect its cable
    and test the train. Glue the roof last.
@@ -230,11 +227,11 @@ another phone. The requests are listed in the
 2. The actual speed moves towards it by at most 100 % per second. **STOP** skips
    this ramp.
 3. The speed is mapped to a duty cycle between 20 %, where the motors are expected
-   to start turning, and the 67 % voltage limit.
-4. One DRV8871 input is held high to select the direction, and the other gets a
+   to start turning, and the limit set by `MOTOR_MAX_VOLTAGE`.
+4. One input of each DRV8833 bridge is held high to select the direction, and the other gets a
    20 kHz PWM signal that alternates between driving and braking.
 
-At standstill both inputs are low and the driver sleeps.
+At standstill both inputs are low and the motors are off.
 
 ### Safety stop
 
@@ -257,6 +254,14 @@ Saving or forgetting a network works in every state. Retries wait for the access
 point to be free because connecting can move the radio to another channel, which
 would interrupt whoever is driving.
 
+### Several trains
+
+Every train needs its own name. Until the user chooses one, it is `BrioTrain-` and the
+last four characters of the chip's serial number, so all trains can have the same
+firmware. The name is used for the access point, the web page and, in a simplified
+form, the address on the home network. A change is saved in flash and takes effect
+through a restart, which also stops the motors.
+
 ### Security
 
 The access point is open and the web page uses unencrypted HTTP, so anyone in range
@@ -274,9 +279,9 @@ shown as modules because they tie the classes together.
 | Part | Responsibility |
 | --- | --- |
 | `main.cpp` | Creates the objects, starts them and calls their `update()` |
-| `Motor` | Speed ramp, voltage limit, safety stop, DRV8871 signals |
+| `Motor` | Speed ramp, voltage limit, safety stop, DRV8833 signals |
 | `Headlight` | Color and on/off of the front LED, saved color |
-| `TrainWifi` | Access point, home network, saved credentials |
+| `TrainWifi` | Train name, access point, home network, saved credentials |
 | `WebUi` | Control page, HTTP API, search for networks |
 | `config.h` | All pins and settings |
 
@@ -284,14 +289,14 @@ shown as modules because they tie the classes together.
 
 | No. | Question | Affects |
 | --- | --- | --- |
-| 1 | Motor type and voltage | Boost or DRV8833, PWM limit, gearing |
+| 1 | Whether the motors are strong enough on cell voltage | Adding an MT3608 converter |
 | 2 | Cell capacity | Running time, charging time |
-| 3 | Actual current when starting and stalling | Current limit, boost rating |
+| 3 | Actual current when starting and stalling | Switch and connector rating |
 | 4 | Lowest duty cycle that moves the train | `MOTOR_MIN_DUTY` |
 | 5 | LED behavior when the cell is nearly empty | Blue may fade; second choice is a WS2812 on a small PCB |
 | 6 | Whether to measure the cell voltage | Low-battery warning, one more pin |
-| 7 | Size of S1, C1 and C2 | Their places in the locomotive, not drawn yet |
-| 8 | Whether the boost converter works down to 3.0 V | Usable part of the cell's capacity |
+| 7 | Size of the DRV8833 module, S1 and C1 | Their places in the locomotive, not drawn yet |
+| 8 | Whether the worm gears lock when the motors are off | Whether a child can push the train |
 | 9 | Motor shaft diameter, 2.5 mm assumed | Wheels; print one and try it first |
 | 10 | Coupler for ordinary wagons | Wagon rear, other wagons |
 

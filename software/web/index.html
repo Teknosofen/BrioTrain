@@ -37,7 +37,8 @@
 </style>
 </head>
 <body>
-<h1>BrioTrain</h1>
+<!-- Replaced by the name of the train as soon as it answers -->
+<h1 id="name">BrioTrain</h1>
 <!-- Shows a warning when the train does not answer -->
 <p id="link" role="status"></p>
 
@@ -55,6 +56,17 @@
   <input id="on" type="checkbox">
   <input id="color" type="color" aria-label="Headlight color">
 </section>
+
+<!-- Name of the train, for those who have more than one -->
+<details>
+  <summary>Train name</summary>
+  <form id="rename">
+    <label>Name <input id="newname" maxlength="32" autocomplete="off"></label>
+    <button>Save and restart</button>
+  </form>
+  <p>Also the name of the train's Wi-Fi network. Leave it empty for the original name.</p>
+  <p id="renamed" role="status"></p>
+</details>
 
 <!-- Home network setup, folded away because it is rarely needed -->
 <details>
@@ -150,6 +162,11 @@ async function poll() {
   try {
     const status = await (await call('/api/status' + (driving ? '?driving=1' : ''))).json();
     $('link').textContent = '';
+    // The name also goes on the browser tab, to tell several trains apart.
+    if ($('name').textContent !== status.name) {
+      $('name').textContent = document.title = status.name;
+      $('newname').value = status.name;
+    }
     // Skip the reply if the user did something while it was on its way, otherwise
     // the slider would jump back for a moment.
     if (before === commands && !sending) {
@@ -167,7 +184,7 @@ async function poll() {
     $('wifi').textContent = {
       not_configured: 'No home network saved.',
       connecting: `Connecting to ${ssid}…`,
-      connected: `Connected to ${ssid}. Address there: http://briotrain.local or http://${ip}`,
+      connected: `Connected to ${ssid}. Address there: http://${status.host}.local or http://${ip}`,
       failed: `Could not reach ${ssid}. Check the name and password.`
     }[state];
     $('forget').hidden = state === 'not_configured';
@@ -179,6 +196,18 @@ async function poll() {
   setTimeout(poll, 1000);
 }
 poll();
+
+// Saves the name. The train then restarts with a new network name, so the phone has to
+// join it again.
+$('rename').onsubmit = async event => {
+  event.preventDefault();
+  const name = $('newname').value.trim();
+  try {
+    await call('/api/name', { name });
+    $('renamed').textContent = 'Saved. The train restarts. Join its Wi-Fi network ' +
+      (name ? `"${name}"` : 'with the original name') + ' to continue.';
+  } catch (error) { $('renamed').textContent = error.message; }
+};
 
 // Searches for networks. The first request starts the search, then we ask again
 // every second until the result is ready.
@@ -211,7 +240,7 @@ $('join').onsubmit = async event => {
   try {
     await call('/api/wifi/connect', { ssid: $('ssid').value, password: $('password').value });
     $('password').value = '';
-    $('message').textContent = 'Saved. Your phone may lose the BrioTrain network for a moment; join it again if needed.';
+    $('message').textContent = 'Saved. Your phone may lose the train\'s network for a moment; join it again if needed.';
   } catch (error) { $('message').textContent = error.message; }
 };
 // Removes the saved home network.

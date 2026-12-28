@@ -9,49 +9,61 @@ The reasons behind the design are in the
 
 | XIAO pin | GPIO | Goes to |
 | --- | --- | --- |
-| D1 | 3 | DRV8871 IN1 |
-| D2 | 4 | DRV8871 IN2 |
+| D1 | 3 | DRV8833 IN1 and IN3 |
+| D2 | 4 | DRV8833 IN2 and IN4 |
 | D10 | 10 | WS2812 data in (DIN), through about 330 ohm |
+| 3V3 | | DRV8833 EEP, only if the module needs it; see below |
 | GND | | Common ground for everything |
 | BAT+ / BAT- | | Cell, through connector J1 and the switch. Check the + and - markings |
 
 Every cable, with color and size, is in the
 [detailed hardware description](../docs/design-description.md#3-detailed-hardware-description).
 
-Both motors connect in parallel to the DRV8871 output. If one runs the wrong
-way, swap its two wires.
+Each motor has its own output pair on the DRV8833. If one runs the wrong way, swap
+its two wires.
 
 ## Design notes
 
-**Motor control.** The DRV8871 has no PWM and direction pins. Its inputs are:
+**Motor control.** The DRV8833 has no PWM and direction pins. Each bridge has two inputs:
 
 | IN1 | IN2 | Motor |
 | --- | --- | --- |
-| 0 | 0 | Coast, driver sleeps after 1 ms |
+| 0 | 0 | Coast |
 | 1 | 0 | Forward |
 | 0 | 1 | Reverse |
 | 1 | 1 | Brake |
 
-It still needs only two pins. The firmware holds one input high for direction and
+Both bridges share the same two XIAO pins. The firmware holds one input high for direction and
 pulses the other for speed.
 
-**Supply.** The DRV8871 needs at least 6.5 V, so a 5 V boost will not work. The
-boost is set to 9 V. Set the output **before** connecting the driver. The firmware
-limits the PWM to 67 %, which averages 6 V at the motors; change
-`MOTOR_MAX_VOLTAGE` in `config.h` for other motors.
+**Supply.** The motors are rated for 3 V but tolerate more, and run straight from the
+cell. The DRV8833 works from 2.7 V. The top speed falls somewhat as the cell empties.
+To limit the motor voltage, lower `MOTOR_MAX_VOLTAGE` in `config.h`.
 
-**Boost input.** Take it from the cell, not from the XIAO's 5V pin, which has no
-voltage when running on battery.
+**Waking the driver.** The module's EEP pin is nSLEEP and must be high. A solder
+bridge on the module, often marked J1, may already do this. Measure EEP with the
+module powered and EEP unconnected:
 
-**Current.** The cell supplies far more current than the motors draw at 9 V. A 3 W
-motor load is about 1 A from a 3.5 V cell at 85 % efficiency. The driver's
-current limit is `64 / RILIM` (A, with RILIM in kilohm). Around 1 A (62-68 kilohm)
-is a sensible start; many modules come with 30 kilohm, which is about 2.1 A and may
-pull the cell low enough to reset the XIAO when the train stalls.
+- Near the supply voltage: leave it unconnected. Do not join it to the XIAO, whose
+  3.3 V pin must not be fed from the cell.
+- Near 0 V: connect it to 3V3 (cable W9).
+
+The ULT pin only reports faults and is left unconnected.
+
+**Current.** A seller of motors with the same ratings lists 0.15 A each when stalled,
+and similar types up to 0.75 A. Both are within the 1.5 A per bridge of the DRV8833.
+Measure on the real motors.
+
+**Speed and pull.** With 24 mm wheels, 95 rpm gives about 12 cm/s at 3 V and 15 cm/s at
+3.7 V, unloaded. The same seller lists 9 gf cm rated and 31.5 gf cm stall torque, which
+gives both motors together a pull of only about 15 g, and 50 g just before stalling.
+Slopes and extra wagons may be too much.
+
+**Worm gears** often lock when the motor is off, so the train may not roll when pushed.
+Forcing it can damage the gears.
 
 **Front LED.** Power the WS2812 from the cell, after the switch, with 0.1 uF
-close to it. Do not use the 9 V boost, which would destroy it, or the XIAO's 5V
-pin, which is dead on battery. At cell voltage the XIAO's 3.3 V data signal is
+close to it. Do not use the XIAO's 5V pin, which is dead on battery. At cell voltage the XIAO's 3.3 V data signal is
 high enough without a level shifter. Many WS2812 versions are specified from about
 3.5 V, so colors may shift, blue first, when the cell is nearly empty. Check the
 data sheet of the exact version you buy.
@@ -65,13 +77,13 @@ The LED may contain a WS2812B or SK6812 chip. The WS2812B is specified for 3.5-5
 so 5.3 V is the limit to respect. A WS2812 on a circuit board has the same limits and
 works no better from the cell.
 
-If the colors fade too much when the cell is low, feed the LED from the 9 V boost
-through a 5 V regulator (78L05, with its capacitors) followed by a 1N4148 diode. This
-gives about 4.3 V. The diode is needed because the data input wants 70 % of the supply
-voltage: 3.5 V at 5 V, which is more than the XIAO's 3.3 V. Never connect 9 V directly.
+If the colors fade too much when the cell is low, use an MT3608 boost converter set to
+5.0 V, followed by a 1N4148 diode. This gives about 4.3 V. The diode is needed because
+the data input wants 70 % of the supply voltage: 3.5 V at 5 V, which is more than the
+XIAO's 3.3 V.
 
-**Decoupling.** Fit at least 47 uF and 0.1 uF at the DRV8871 supply, a large
-capacitor at the boost input, and 0.1 uF across each motor.
+**Decoupling.** Fit 470 uF and 0.1 uF at the DRV8833 supply, and 0.1 uF across
+each motor. The large capacitor keeps the XIAO from resetting when the motors start.
 
 **Cell protection.** Use a cell with a built-in protection circuit. The XIAO
 ESP32-C3 cannot measure the cell voltage by itself, so the firmware cannot
@@ -82,31 +94,30 @@ Seeed lists the charge current as 380 mA. A 2500 mAh cell (18650 size) takes
 roughly 8 hours. Use a cell that is rated for at least 380 mA charging.
 
 **Pins to avoid.** Leave D0, D8 and D9 (GPIO2, 8 and 9) unconnected. The ESP32-C3
-reads them at start-up to choose its boot mode. The DRV8871 pulls its inputs low,
+reads them at start-up to choose its boot mode. The DRV8833 pulls its inputs low,
 which could keep the board from starting if IN1 or IN2 were on one of them.
 
 **Antenna.** Fit the supplied antenna and keep it away from the motors and cell.
 
-## Alternative without a boost converter
+## Reserve: more motor voltage
 
-The motors can run directly from the cell (3.0-4.2 V) if they are rated for about
-3 V and the driver works at low voltage. All limits below are from the data
-sheets in [datasheets/](datasheets/).
+If the train is too weak, put an MT3608 boost module between the switch and the DRV8833
+supply. It accepts a single cell, and fits where the earlier boost module was drawn.
 
-| Driver | Motor supply | Suitable without boost? |
+1. Set its output to 5.0 V with a multimeter before connecting the driver. The
+   trimmer may need about ten turns counterclockwise before anything happens.
+2. Set `MOTOR_SUPPLY_VOLTAGE` and `MOTOR_MAX_VOLTAGE` to 5.0 in `config.h`.
+
+The motors get hotter and wear faster. Never exceed the DRV8833's 10.8 V. Avoid modules
+with a USB socket: it is an input, and 5 V there could reach the cell.
+
+## Parts that were rejected
+
+Limits are from the data sheets, most of them in [datasheets/](datasheets/).
+
+| Part | Supply | Why not |
 | --- | --- | --- |
-| DRV8871 | 6.5-45 V | No, supply too low |
-| ICL7667 | 4.5-15 V | No, supply too low, and about 7 ohm per output |
-| DRV8833 | 2.7-10.8 V | **Yes.** Two bridges, 1.5 A RMS each (PWP package) |
-| DRV8837 | 0-11 V, plus 1.8-7 V logic | Yes. One bridge, 1.8 A |
-
-**Recommended: a DRV8833 module**, one bridge per motor. It uses the same input
-table as the DRV8871. Join AIN1 with BIN1 to D1, and AIN2 with BIN2 to D2, and
-tie nSLEEP to 3V3 unless the module already does. In `config.h` set
-`MOTOR_SUPPLY_VOLTAGE = 4.2`, `DRIVER_MIN_VOLTAGE = 2.7` and
-`MOTOR_MAX_VOLTAGE = 3.0`. Top speed will fall somewhat as the cell empties.
-
-Why not the ICL7667: it is a gate driver, made for short pulses into MOSFET gates.
-A motor needs two outputs, so about 15 ohm is in series with it. At 0.3 A that
-loses about 4.5 V, more than the cell provides, and dissipates about 1.3 W in a
-package rated for 0.5 W.
+| XL6009E1 boost module | 5-32 V | A cell gives 3.0-4.2 V; users report lock-ups and far too high output |
+| DRV8871 driver | 6.5-45 V | Needs a boost converter |
+| DRV8837 driver | 0-11 V, plus 1.8-7 V logic | Works, but one bridge only, so two are needed |
+| ICL7667 | 4.5-15 V | Gate driver with about 7 ohm per output, not made for motors |

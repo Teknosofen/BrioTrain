@@ -1,13 +1,13 @@
 // Motor.h - speed and direction control of the two drive motors
 //
-// Both motors are connected in parallel to one DRV8871, so they are controlled
-// as if they were a single motor.
+// Each motor has its own bridge in a DRV8833, but both bridges get the same signals,
+// so the motors are controlled as if they were a single one.
 
 #pragma once
 #include <Arduino.h>
 #include <atomic>
 
-// Drives a DRV8871. Speed is -100 (full reverse) to 100 (full forward).
+// Drives a DRV8833. Speed is -100 (full reverse) to 100 (full forward).
 // setTarget(), stop() and keepAlive() may be called from any task.
 class Motor {
 public:
@@ -24,7 +24,7 @@ public:
     int target() const { return _target; }
 
 private:
-    // Converts a speed to PWM signals on the two DRV8871 inputs.
+    // Converts a speed to PWM signals for the DRV8833 inputs.
     void write(float percent);
 
     // The web server runs in a different task from loop(). Atomic variables let

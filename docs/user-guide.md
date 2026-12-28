@@ -3,9 +3,10 @@
 ## Start driving
 
 1. Switch the train on.
-2. On your phone, join the Wi-Fi network **BrioTrain**. There is no password.
+2. On your phone, join the train's Wi-Fi network. It is called **BrioTrain-** and four
+   characters, or the name you have given the train. There is no password.
 3. The control page normally opens by itself. If not, open
-   **http://briotrain.local** or **http://192.168.4.1**.
+   **http://192.168.4.1**.
 
 Your phone may warn that the network has no internet. Choose to stay connected.
 
@@ -20,18 +21,29 @@ Your phone may warn that the network has no internet. Choose to stay connected.
 The train stops by itself after about 3 seconds if your phone locks, closes the
 page or goes out of range.
 
+## Name the train
+
+1. Open **Train name** on the control page, type a name and press **Save and restart**.
+2. Join the train's Wi-Fi network again. It now has the new name.
+
+Give every train a different name. The name is shown at the top of the page.
+
 ## Use your home Wi-Fi
 
 1. Open **Wi-Fi setup** on the control page.
 2. Search for networks and choose yours, or type its name.
-3. Enter the password and press **Connect**. Your phone may lose the BrioTrain
+3. Enter the password and press **Connect**. Your phone may lose the train's
    network for a moment.
-4. With your phone on the home network, open **http://briotrain.local**.
+4. With your phone on the home network, open the address shown under **Wi-Fi setup**.
+   A train named Emma has the address **http://emma.local**.
 
-Only 2.4 GHz networks work. If the name does not open, use the numeric address
-shown under **Wi-Fi setup**. The BrioTrain network stays available as well.
+Only 2.4 GHz networks work. If the address does not open, use the numeric one
+shown in the same place. The train's own network stays available as well.
 
-Since the BrioTrain network has no password, anyone nearby can drive the train,
+Several trains on the home network can be driven from the same phone, with one browser
+tab for each. A train stops if its tab is in the background for more than 3 seconds.
+
+Since the train's network has no password, anyone nearby can drive the train,
 and the home Wi-Fi password is sent to it unencrypted. Set it up where you trust
 the people in range.
 

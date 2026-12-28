@@ -70,7 +70,7 @@ void Motor::update() {
     write(_speed);
 }
 
-// The DRV8871 has no direction pin. One input is held high to select the
+// The DRV8833 has no direction pin. One input is held high to select the
 // direction and the other is pulsed, alternating between drive and brake. This
 // gives the same speed control in both directions.
 void Motor::write(float percent) {
@@ -79,7 +79,7 @@ void Motor::write(float percent) {
     const float magnitude = fabsf(percent);
     // Treat anything below half a percent as standstill.
     if (magnitude < 0.5f) {
-        ledcWrite(CH_IN1, 0); // both low: coast, and the driver goes to sleep
+        ledcWrite(CH_IN1, 0); // both low: outputs off, the motors coast
         ledcWrite(CH_IN2, 0);
         return;
     }

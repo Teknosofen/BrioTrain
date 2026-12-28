@@ -23,7 +23,7 @@ Take these from your own track and trains:
 ## Requirements
 
 - One motor per axle, both axles driven
-- Room for the cell, XIAO, boost converter, motor driver and power switch
+- Room for the cell, XIAO, motor driver and power switch
 - USB-C port reachable without opening the body
 - RGB LED visible from the front
 - Antenna away from the motors, cell and any metal weight

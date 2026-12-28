@@ -3,7 +3,7 @@
 // Two tasks share the work: the web server receives commands in its own task and
 // stores what is wanted, and loop() carries it out. The parts are:
 //
-//   Motor      speed ramp, safety stop and DRV8871 control
+//   Motor      speed ramp, safety stop and DRV8833 control
 //   Headlight  front WS2812 LED
 //   TrainWifi  access point and home network
 //   WebUi      control page and HTTP API

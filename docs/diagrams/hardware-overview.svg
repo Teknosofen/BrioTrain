@@ -19,12 +19,9 @@
 <text x="110.0" y="382.0" font-size="12" text-anchor="middle" fill="#222222">protected, in wagon</text>
 <rect x="240" y="340" width="110" height="60" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
 <text x="295.0" y="374.0" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">Power switch</text>
-<rect x="430" y="335" width="130" height="70" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
-<text x="495.0" y="366.0" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">DC/DC boost</text>
-<text x="495.0" y="382.0" font-size="12" text-anchor="middle" fill="#222222">9 V output</text>
-<rect x="660" y="335" width="150" height="70" rx="6" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
-<text x="735.0" y="366.0" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">DRV8871</text>
-<text x="735.0" y="382.0" font-size="12" text-anchor="middle" fill="#222222">motor driver</text>
+<rect x="560" y="335" width="170" height="70" rx="6" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="645.0" y="366.0" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">DRV8833</text>
+<text x="645.0" y="382.0" font-size="12" text-anchor="middle" fill="#222222">motor driver, 2 bridges</text>
 <rect x="900" y="290" width="160" height="60" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
 <text x="980.0" y="316.0" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">Motor 1</text>
 <text x="980.0" y="332.0" font-size="12" text-anchor="middle" fill="#222222">front axle</text>
@@ -33,7 +30,7 @@
 <text x="980.0" y="432.0" font-size="12" text-anchor="middle" fill="#222222">rear axle</text>
 <text x="40" y="519" font-size="12" text-anchor="start" fill="#b85450">Red: power</text>
 <text x="130" y="519" font-size="12" text-anchor="start" fill="#3b6fb0">Blue: control signals</text>
-<text x="275" y="519" font-size="12" text-anchor="start" fill="#4f8a3c">Green: motor output (parallel)</text>
+<text x="275" y="519" font-size="12" text-anchor="start" fill="#4f8a3c">Green: motor outputs</text>
 <text x="480" y="519" font-size="12" text-anchor="start" fill="#444444">All blocks share a common ground.</text>
 <path d="M180 125 L300 125" fill="none" stroke="#b85450" stroke-width="1.8" marker-end="url(#arrow-b85450-end)"/>
 <rect x="195.05" y="102.0" width="89.89999999999999" height="16" fill="#ffffff"/>
@@ -42,20 +39,17 @@
 <path d="M325 340 L325 220" fill="none" stroke="#b85450" stroke-width="1.8" marker-start="url(#arrow-b85450-start)" marker-end="url(#arrow-b85450-end)"/>
 <rect x="261.15" y="272.0" width="127.7" height="16" fill="#ffffff"/>
 <text x="325" y="284.0" font-size="12" text-anchor="middle" fill="#b85450">BAT: run and charge</text>
-<path d="M350 370 L430 370" fill="none" stroke="#b85450" stroke-width="1.8" marker-end="url(#arrow-b85450-end)"/>
-<rect x="357.65" y="347.0" width="64.69999999999999" height="16" fill="#ffffff"/>
-<text x="390" y="359.0" font-size="12" text-anchor="middle" fill="#b85450">3.0–4.2 V</text>
-<path d="M560 370 L660 370" fill="none" stroke="#b85450" stroke-width="1.8" marker-end="url(#arrow-b85450-end)"/>
-<rect x="596.55" y="347.0" width="26.9" height="16" fill="#ffffff"/>
-<text x="610" y="359.0" font-size="12" text-anchor="middle" fill="#b85450">9 V</text>
-<path d="M810 360 L855 360 L855 320 L900 320" fill="none" stroke="#4f8a3c" stroke-width="1.8" marker-end="url(#arrow-4f8a3c-end)"/>
-<path d="M810 380 L855 380 L855 420 L900 420" fill="none" stroke="#4f8a3c" stroke-width="1.8" marker-end="url(#arrow-4f8a3c-end)"/>
+<path d="M350 370 L560 370" fill="none" stroke="#b85450" stroke-width="1.8" marker-end="url(#arrow-b85450-end)"/>
+<rect x="422.65" y="362.0" width="64.69999999999999" height="16" fill="#ffffff"/>
+<text x="455" y="374.0" font-size="12" text-anchor="middle" fill="#b85450">3.0–4.2 V</text>
+<path d="M730 360 L815 360 L815 320 L900 320" fill="none" stroke="#4f8a3c" stroke-width="1.8" marker-end="url(#arrow-4f8a3c-end)"/>
+<path d="M730 380 L815 380 L815 420 L900 420" fill="none" stroke="#4f8a3c" stroke-width="1.8" marker-end="url(#arrow-4f8a3c-end)"/>
 <path d="M520 100 L900 100" fill="none" stroke="#3b6fb0" stroke-width="1.8" marker-end="url(#arrow-3b6fb0-end)"/>
 <rect x="620.4" y="92.0" width="159.2" height="16" fill="#ffffff"/>
 <text x="700" y="104.0" font-size="12" text-anchor="middle" fill="#3b6fb0">D10: LED data, via 330 Ω</text>
-<path d="M520 180 L735 180 L735 335" fill="none" stroke="#3b6fb0" stroke-width="1.8" marker-end="url(#arrow-3b6fb0-end)"/>
-<rect x="556.7" y="172.0" width="146.6" height="16" fill="#ffffff"/>
-<text x="630" y="184.0" font-size="12" text-anchor="middle" fill="#3b6fb0">D1: IN1, D2: IN2 (PWM)</text>
+<path d="M520 180 L645 180 L645 335" fill="none" stroke="#3b6fb0" stroke-width="1.8" marker-end="url(#arrow-3b6fb0-end)"/>
+<rect x="537.05" y="232.0" width="215.9" height="16" fill="#ffffff"/>
+<text x="645" y="244.0" font-size="12" text-anchor="middle" fill="#3b6fb0">D1, D2: speed and direction (PWM)</text>
 <path d="M295 400 L295 480 L1095 480 L1095 100 L1060 100" fill="none" stroke="#b85450" stroke-width="1.8" marker-end="url(#arrow-b85450-end)"/>
 <rect x="629.85" y="472.0" width="140.29999999999998" height="16" fill="#ffffff"/>
 <text x="700" y="484.0" font-size="12" text-anchor="middle" fill="#b85450">LED supply, 3.0–4.2 V</text>

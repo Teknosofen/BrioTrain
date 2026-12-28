@@ -91,6 +91,8 @@ void startWebUi(Motor &motor, Headlight &headlight, TrainWifi &wifi) {
         char color[8];
         snprintf(color, sizeof(color), "#%06x", static_cast<unsigned>(headlight.color()));
         JsonDocument doc;
+        doc["name"] = wifi.name();
+        doc["host"] = wifi.host();
         doc["speed"] = motor.target();
         doc["light"]["on"] = headlight.isOn();
         doc["light"]["color"] = color;
@@ -130,6 +132,25 @@ void startWebUi(Motor &motor, Headlight &headlight, TrainWifi &wifi) {
             return;
         }
         headlight.set(on == "1", color);
+        request->send(204);
+    });
+
+    // --- Name of the train ---
+    server.on("/api/name", HTTP_POST, [&](AsyncWebServerRequest *request) {
+        String name;
+        bool valid = field(request, "name", name);
+        name.trim();
+        // The name is also the name of the Wi-Fi network, which can be 32 bytes long.
+        valid = valid && name.length() <= 32;
+        // Control characters, such as line breaks, would make the network hard to join.
+        for (const char c : name) valid = valid && static_cast<uint8_t>(c) >= ' ' && c != 0x7F;
+        if (!valid) {
+            request->send(400, "text/plain",
+                          "The name can have 32 characters. Letters like \u00e5, \u00e4 and \u00f6 count as two.");
+            return;
+        }
+        motor.stop();
+        wifi.rename(name);
         request->send(204);
     });
 
