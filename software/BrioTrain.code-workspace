@@ -1,11 +1,15 @@
 {
 	"folders": [
 		{
+			"name": "BrioTrain (hela projektet)",
 			"path": ".."
 		},
 		{
+			"name": "Firmware (PlatformIO)",
 			"path": "."
 		}
 	],
-	"settings": {}
+	"settings": {
+		"stm32cube-ide-clangd.path": "cube"
+	}
 }

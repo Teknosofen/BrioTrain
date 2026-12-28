@@ -107,7 +107,7 @@ which could keep the board from starting if a motor signal were on one of them.
 ## Reserve: more motor voltage
 
 If the train is too weak, put an MT3608 boost module between the switch and the DRV8833
-supply. It accepts a single cell, and fits where the earlier boost module was drawn.
+supply. It accepts a single cell, and there is room for it in the boiler, behind C1.
 
 1. Set its output to 5.0 V with a multimeter before connecting the driver. The
    trimmer may need about ten turns counterclockwise before anything happens.

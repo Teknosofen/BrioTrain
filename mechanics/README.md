@@ -7,7 +7,6 @@
 | `cad/bilder/` | Pictures of the current model |
 | `cad/*.step` | Bought components |
 | `toytrain-overlamning/` | First version, for the XIAO ESP32-S3; do not print |
-| `stl/` | Not used |
 | `drawings/` | Dimensioned drawings and sketches |
 
 ## Measure before designing

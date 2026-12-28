@@ -167,15 +167,13 @@ locomotive's wheels is only 0.04 mm.
 
 ![Placement of the parts in the locomotive](../mechanics/cad/bilder/lok_genomskarning.png)
 
-The picture still shows the earlier DRV8871 board, on the cab wall, and the boost
-converter in the boiler. Neither is used any more. The holder for the DRV8833 will be
-drawn when the module has been measured.
-
 | Part | Placement |
 | --- | --- |
 | Motors | In the chassis, one lying at the front axle and one standing at the rear axle |
 | XIAO | Upright along the left cab wall, USB port to the rear, buttons and antenna connector to the front |
-| DRV8833 | About 20.5 x 17.7 mm; place not drawn yet |
+| DRV8833 | Upright along the right cab wall, component side inwards, inputs up |
+| S1 | In the rear cab wall, under the roof |
+| C1 | Across the boiler floor, in a pocket behind the LED |
 | Antenna | Flat in a pocket in the roof, above the motors and boards |
 | LED | In a 5.3 mm hole at the front; bend the legs close to its base |
 | Cell | In a holder in the wagon |
@@ -183,6 +181,10 @@ drawn when the module has been measured.
 
 The XIAO is held at its corners by the body and by a separate part, `xiao_stod`.
 There is about 2.5 mm behind it for solder joints.
+
+The DRV8833 slides into two grooves from below. Its two upper corner holes, NC and GND,
+must be left without solder to fit the grooves; use another GND hole. Solder the cables
+directly to the board, without pin headers, and cut the ends to at most 2 mm.
 
 If a TP4056 is fitted later, never charge through it and the XIAO at the same time.
 
@@ -195,9 +197,11 @@ motors and axles, so that a widened first layer does not block the parts.
 1. Fit the motors in the chassis.
 2. Fit `xiao_stod`, with at most a drop of hot glue. It covers the rear axle slot,
    so the rear motor cannot be removed with it in place.
-3. Push the XIAO into the body from below.
-4. Lower the body onto the chassis and fasten it with screws.
-5. Put the antenna in the roof with its solder joint to the rear, connect its cable
+3. Fit S1 in the rear cab wall.
+4. Push the XIAO and the DRV8833, with cables soldered, into the body from below.
+5. Glue C1 in its pocket.
+6. Lower the body onto the chassis and fasten it with screws.
+7. Put the antenna in the roof with its solder joint to the rear, connect its cable
    and test the train. Glue the roof last.
 
 The wheels, tyres and LED are small enough to swallow, so they must sit firmly. The
@@ -296,7 +300,7 @@ shown as modules because they tie the classes together.
 | 4 | Lowest duty cycle that moves the train | `MOTOR_MIN_DUTY` |
 | 5 | LED behavior when the cell is nearly empty | Blue may fade; second choice is a WS2812 on a small PCB |
 | 6 | Whether to measure the cell voltage | Low-battery warning, one more pin |
-| 7 | Height of the DRV8833 module, size of S1 and C1 | Their places in the locomotive, not drawn yet |
+| 7 | DRV8833 module size, only measured in a photo | The holder; measure before printing `kaross` |
 | 8 | Whether the worm gears lock when the motors are off | Whether a child can push the train |
 | 9 | Motor shaft diameter, 2.5 mm assumed | Wheels; print one and try it first |
 | 10 | Coupler for ordinary wagons | Wagon rear, other wagons |

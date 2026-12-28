@@ -8,6 +8,7 @@ from cadquery import Workplane as W, Vector as V
 U=os.path.join(CAD,'')
 L=38.; ZA=12.1          # axelavstånd, axelhöjd över spårbotten
 WW=3.0                  # hjulbredd
+D0,D1=25.,27.           # underside and top of the deck
 def box(x0,x1,y0,y1,z0,z1): return W().box(x1-x0,y1-y0,z1-z0,centered=False).translate((x0,y0,z0))
 def cylz(x,y,r,z0,z1): return W('XY',origin=(x,y,z0)).circle(r).extrude(z1-z0)
 def cyly(x,z,r,y0,y1): return W('XZ',origin=(x,y0,z)).circle(r).extrude(-(y1-y0))
@@ -31,16 +32,31 @@ mot=load('*MotorBody.step')
 C={}
 C['motor_fram']=T(mot,(0,1,0),(1,0,0),(L-13.75,0,ZA))
 C['motor_bak']=T(mot,(0,1,0),(0,0,-1),(0,0,ZA+13.75))
-C['boost']=T(load('*DCDCBoost.step'),(1,0,0),(0,-1,0),(30,0,29.5))
 # XIAO ESP32-C3: USB to the rear, component side towards the motor (-Y). The buttons and the
 # antenna connector are on the short edge opposite the USB port, so they end up at the front.
 # Board: x -15.27..5.68, y 11.99..12.9, z 27.8..45.58.
 C['xiao']=T(load('*XIAO*ESP32C3.step'),(-1,0,0),(0,-1,0),(69.18,12.8,54.47))
-C['drv8871']=T(load('*DRV8871*.step'),(0,0,1),(0,1,0),(-4.8,-12.1,37.6))
+# DRV8833 module, red 16-pin type. Size measured in a photo, +-0.5, so the holder has extra play.
+# It stands on the deck with the component side towards the motor (+Y), inputs up and VM lower front.
+# The two upper corner holes are then NC and GND, which need no solder and can pass the grooves.
+DW,DH,DT=20.5,17.7,1.6                                   # width, height, thickness (thickness assumed)
+DG0,DG1=-13.75,7.45                                      # bottoms of the two grooves in x
+DX,DY,DZ=(DG0+DG1)/2,-12.9,D1+.3                         # centre in x, back of the board, lower edge
+drv=box(DX-DW/2,DX+DW/2,DY,DY+DT,DZ,DZ+DH)
+for i in range(8):
+    for h in(1.23,DH-1.23): drv=drv.cut(cyly(DX+(i-3.5)*2.54,DZ+h,.5,DY-1,DY+DT+1))
+drv=drv.union(box(DX-3.4,DX+1.6,DY+DT-.01,DY+DT+1.2,DZ+6.6,DZ+11))              # the chip
+drv=drv.union(box(DX+DW/2-4,DX+DW/2-.7,DY+DT-.01,DY+DT+2,DZ+5.1,DZ+11.4))       # yellow capacitor near the VM end
+C['drv8833']=drv.val()
+# Power switch S1, SMTS-102: body 8 x 5 x 7, in the rear cab wall. Thread, lever and lugs are approximate.
+SY,SZ=-.5,43.4
+C['s1']=(box(-16.98,-10,SY-4,SY+4,SZ-2.5,SZ+2.5).union(cylx(SY,SZ,2.45,-22,-16.9)).union(cylx(SY,SZ,1.2,-31,-21.9))
+  .union(box(-10.1,-6,SY-3.2,SY+3.2,SZ-1,SZ+1))).val()
+# Capacitor C1, 470 uF, 8 x 11.5: lies across the deck and rests in the front pocket, which fits it
+C['c1']=cyly(48.75,D1-1.4+4.02,4,-5.75,5.75).val()
 xled=56.4; zled=34.
 C['led']=(cylx(0,zled,2.9,xled-1,xled).union(cylx(0,zled,2.5,xled,xled+5.2)).union(W('XY').sphere(2.5).translate((xled+5.2,0,zled)))).val()
 # ---------- chassi ----------
-D0,D1=25.,27.
 SCR=[(-13.8,0),(55.5,9.5),(55.5,-9.5)]
 ch=box(-19,63,-17,17,D0,D1).edges('|Z').fillet(4)
 ch=ch.union(box(-8.6,L+6.6,-7.6,7.6,4.8,D0+.5).edges('|Z').fillet(1.5).faces('<Z').edges().chamfer(.6))
@@ -55,7 +71,8 @@ for x in(0,L): ch=ch.cut(box(x-1.45,x+1.45,-15.4,15.4,ZA,30)).cut(cyly(x,ZA,1.45
 for x,z in((L+2.25,ZA-4),(L+2.25,ZA+4),(-4,ZA-2.25),(4,ZA-2.25)):
     ch=ch.cut(cyly(x,z,1.1,-9,9)).cut(cyly(x,z,2.15,6.6,9)).cut(W('XZ',origin=(x,-6.6,z)).polygon(6,4.2/math.cos(math.pi/6)).extrude(3))
 for x,y in SCR: ch=ch.cut(cylz(x,y,1.65,20,30)).cut(cylz(x,y,3.2,0,D0))
-# fickor for lodningar under boost-kortets kortandar + tappal for nedre L-stodet
+# Pockets in the deck: the front one holds C1,
+# the rear one gives solder space under a boost board, if one is added
 for a,b in((8.2,14.5),(45.5,52)): ch=ch.cut(box(a,b,-11.2,11.2,D1-1.4,30))
 # Groove for xiao_stod. The bar between its two ends lies flush with the deck, so there is
 # still 0.8 free under the board for solder on its edge.
@@ -87,8 +104,15 @@ out=out.union(cylz(48,0,4,44,48.2)).union(W('XY',origin=(48,0,46.7)).circle(4).w
 out=out.union(box(-19,9.5,-17,17,D1,ZT).edges('|Z').fillet(3))
 inn=arch(14,ZC,5,59.5,D1-1).union(box(-17,7.5,-15.4,15.4,D1-1,ZT+1).edges('|Z').fillet(1))
 bd=out.cut(inn)
-add=box(-17.2,-15.7,-15.7,-9.8,D1,47.9).union(box(5.9,7.9,-15.7,-9.9,D1,30.3)).union(box(5.9,9.4,-15.7,-9.9,30.2,47.9))
-add=add.cut(box(-16.98,7.0+.45,-13.05,-11.15,D1-1,49)) # DRV-spar
+# DRV8833 holder: two posts with a groove for the short edges of the board, which is pushed up from below.
+# The long edges must stay free, because the solder holes sit right at them.
+GZ=D1+18.5                                               # top of the grooves, stops the board
+add=box(-17.2,DG0+1.55,-15.7,-9.8,D1,47.9).union(box(5.9,7.9,-15.7,-9.9,D1,30.3)).union(box(5.9,9.4,-15.7,-9.9,30.2,47.9))
+add=add.cut(box(DG0,DG1,-13.05,-11.15,D1-1,GZ))
+# The front lips start above the lowest holes, and at the VM end also above the yellow capacitor
+add=add.cut(box(DG0,DG0+2,-11.2,-9,D1-1,31)).cut(box(5,DG1,-11.2,-9,D1-1,39.8))
+# Behind the lowest holes the posts are cut away too: the VM cable is soldered through there
+add=add.cut(box(DG0,DG0+1.7,-15.4,-13,D1-1,31)).cut(box(5,DG1,-15.4,-13,D1-1,31))
 xf=box(4.5,8.2,11.3,15.7,D1,47.1).union(box(4.5,9.4,10.3,15.7,34.5,47.1))
 # Front of the XIAO: groove for the board edge, and a free channel for the buttons and the antenna
 # plug, which pass here when the board is pushed up. Only the top corner, above the upper button
@@ -106,10 +130,11 @@ bd=bd.union(add)
 for x,y in SCR: bd=bd.cut(cylz(x,y,1.25,D1-1,37))
 bd=bd.cut(cylx(0,zled,2.65,50,65))
 # Chamfers where the two boards are pushed in: this side is on the print bed too
-bd=bd.cut(flare(-16.98,7.45,-13.05,-11.15,D1,.5,-1)).cut(flare(4.4,5.9,YP,13.05,D1,.5,-1))
+bd=bd.cut(flare(DG0,DG1,-13.05,-11.15,D1,.5,-1)).cut(flare(4.4,5.9,YP,13.05,D1,.5,-1))
 usb=cq.Workplane('YZ',origin=(-25,10.2,36.7)).rect(7,12.6).extrude(9.5-1.5+0.0).edges('|X').fillet(2.5)
 bd=bd.cut(usb.translate((0,0,0)))
 bd=bd.cut(box(-25,-16.9,-9.5,-4.5,D1-1,31.5))
+bd=bd.cut(cylx(SY,SZ,2.6,-25,-16.9))                      # hole for the power switch
 for s in(1,-1):
     bd=bd.cut(box(-13,4,s*17-.6,s*17+.6,34,44).edges('|Y').fillet(2.5))
     bd=bd.cut(cylx(s*6.4,40.6,2.7,60.7,65))

@@ -9,8 +9,8 @@ mix printed parts from the two.
     python -m venv .venv && . .venv/bin/activate
     pip install -r requirements.txt
 
-The four component models are read from the folder above: `MotorBody.step`, `DCDCBoost.step`,
-`DRV8871_module_PCB.step` and `Seeed Studio XIAO ESP32C3.step`. Results are written to `../step`, `../stl` and
+Two component models are read from the folder above: `MotorBody.step` and
+`Seeed Studio XIAO ESP32C3.step`. The driver, switch and capacitor are drawn in `lok.py`. Results are written to `../step`, `../stl` and
 `../bilder`, and replace the files there.
 
 ## Scripts
@@ -30,7 +30,9 @@ and `antennkabel under taket` contains the antenna's solder joint.
 ## Coordinates
 Origin on the rear axle centreline at groove bottom. X forward, Y left, Z up. Groove depth 3, so rail top is z=3.
 - Loco: deck top z=27 (body sits here). Rear axle x=0, front axle x=L. Axle height `ZA`.
-- XIAO on +Y, component side towards the motor, USB to the rear, buttons and antenna connector to the front. DRV8871 on -Y. Boost flat on the deck.
+- XIAO on +Y, component side towards the motor, USB to the rear, buttons and antenna connector to the front. 
+- DRV8833 on -Y, component side towards the motor, inputs up, VM at the lower front corner. S1 in the rear wall,
+  C1 across the deck in the front pocket.
 - Wagon: modelled around its own centre, moved by `XV`. Deck top `D`=19.
 
 ## Main parameters
@@ -45,7 +47,10 @@ xiao_stod=lower XIAO support, antenn=antenna, hallare=cell holder, laddmodul=cha
 - The XIAO buttons reach 0.2 from the front edge of the board. The body can only have a lip above the upper button,
   because the board is pushed up from below. `xiao_stod` holds the lower corner.
 - Openings on the print bed have chamfers against elephant foot: 0.8 at motors and axles (`CF`), 0.4-0.5 elsewhere.
-- Keep about 2.5 behind XIAO and DRV8871, 2.4 under the ends of the boost board.
+- Keep about 2.5 behind XIAO and DRV8833 for solder joints.
+- The DRV8833 is held only by its short edges, because the solder holes sit right at the long ones. The front lip at the
+  VM end starts above the yellow capacitor, and the posts are open around the two lowest corner holes. The two upper
+  corner holes (NC and GND) slide through the grooves and must not be soldered.
 - Smallest curve (90 inner radius): calculated wheel margin is only 0.04, so L and WW cannot grow.
 
 ## Antenna
@@ -61,11 +66,13 @@ See `electronics/README.md` and `docs/` in this repository. The wagon keeps its 
 Never charge through the TP4056 and the XIAO at the same time.
 
 ## Open points
-- The electronics now use a DRV8833 module without a boost converter. The model still shows the DRV8871 and the XL6009
-  boost board. The new module is about 20.5 x 17.7 mm, measured in a photo, with no screw holes; the holder waits for
-  its height and a check of the size. A reserve MT3608 boost board is 37.5 x 17 mm according to the shop. This will change `kaross` and perhaps `chassi`.
-- Power switch, C1 and C2: dimensions needed, not modelled. Free space behind the rear motor: 14 x 10 x 8.
+- DRV8833 module: 20.5 x 17.7 was measured in a photo and 1.6 thickness is assumed. The holder accepts about 0.5 more
+  or less in length and height, and a thickness up to 1.8. Measure the module before printing `kaross`.
+- S1 is an SMTS-102: 8 x 5 x 7 body from the shop, lugs and lever estimated. Bend the lugs if they touch the motor.
+- C1 is drawn as 8 x 11.5. Fix it in the pocket with a drop of hot glue.
+- Reserve: an MT3608 board, 37.5 x 17 according to the shop, fits behind C1 with 1 of tape under it and 10 above
+  the board's underside for its parts. It has no holder.
 - The front LED is a round 5 mm Adafruit 1938, which suits the 5.3 hole. Its legs must be bent within 3 mm of the
-  base to clear the boost board. The second choice, a WS2812 on a small board, would need a new mount.
+  base to clear C1. The second choice, a WS2812 on a small board, would need a new mount.
 - Only 1 mm behind the charger module in the wagon; consider 2.5.
 - Motor shaft is 2.5 round in the STEP file. Measure it and test print one wheel first.
