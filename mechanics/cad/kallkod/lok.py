@@ -8,6 +8,9 @@ from cadquery import Workplane as W, Vector as V
 U=os.path.join(CAD,'')
 L=38.; ZA=12.1          # axelavstånd, axelhöjd över spårbotten
 WW=3.0                  # hjulbredd
+SH=3.0                  # motor shaft diameter, measured on the real motor
+SF=2.5                  # the same shaft measured across its flat side (D-shaped)
+SR=SH/2+.2              # radius of the shaft slots in the chassis: 0.2 free all round
 D0,D1=25.,27.           # underside and top of the deck
 def box(x0,x1,y0,y1,z0,z1): return W().box(x1-x0,y1-y0,z1-z0,centered=False).translate((x0,y0,z0))
 def cylz(x,y,r,z0,z1): return W('XY',origin=(x,y,z0)).circle(r).extrude(z1-z0)
@@ -29,6 +32,12 @@ def load(p):
 def T(s,X,Z,t):  # X,Z = bilden av lokala x- och z-axeln; t=translation
     return s.located(cq.Location(cq.Plane(origin=t,xDir=X,normal=Z)))
 mot=load('*MotorBody.step')
+# The motor model has a 2.5 shaft (local x -15..15 at z=13.75). Replace it with one of the real diameter.
+isshaft=lambda s:(lambda b:b.xlen>29 and b.ylen<3)(s.BoundingBox())
+rest=[s for s in mot.Solids() if not isshaft(s)]; assert len(rest)==len(mot.Solids())-1
+sft=cylx(0,13.75,SH/2,-15,15)
+for a,b in((-16,-6),(6,16)): sft=sft.cut(box(a,b,SF-SH/2,3,10,17))   # the flat, towards local +y, at both ends
+mot=cq.Compound.makeCompound(rest+[sft.val()])
 C={}
 C['motor_fram']=T(mot,(0,1,0),(1,0,0),(L-13.75,0,ZA))
 C['motor_bak']=T(mot,(0,1,0),(0,0,-1),(0,0,ZA+13.75))
@@ -67,7 +76,7 @@ for s in(1,-1):
     ch=ch.union(cylx(s*10,18.5,2.6,62,64.5)).union(cylx(s*10,18.5,4,63.8,66).faces('>X').edges().fillet(1))
 ch=ch.union(box(-29,-18,-6,6,22.5,D1).edges('|Z and <X').fillet(5.5)).cut(cylz(-24,0,1.7,20,30))
 ch=ch.cut(box(7,L+4.6,-5.2,5.2,5.95,30)).cut(box(-6.3,7.01,-5.2,5.2,7.75,30)).cut(box(6.6,10,-10,10,D0-.01,30))
-for x in(0,L): ch=ch.cut(box(x-1.45,x+1.45,-15.4,15.4,ZA,30)).cut(cyly(x,ZA,1.45,-15.4,15.4))
+for x in(0,L): ch=ch.cut(box(x-SR,x+SR,-15.4,15.4,ZA,30)).cut(cyly(x,ZA,SR,-15.4,15.4))
 for x,z in((L+2.25,ZA-4),(L+2.25,ZA+4),(-4,ZA-2.25),(4,ZA-2.25)):
     ch=ch.cut(cyly(x,z,1.1,-9,9)).cut(cyly(x,z,2.15,6.6,9)).cut(W('XZ',origin=(x,-6.6,z)).polygon(6,4.2/math.cos(math.pi/6)).extrude(3))
 for x,y in SCR: ch=ch.cut(cylz(x,y,1.65,20,30)).cut(cylz(x,y,3.2,0,D0))
@@ -83,7 +92,7 @@ ch=ch.cut(box(*GR,D1-SB,30))
 # chassis is printed with the deck on the bed, so an elephant foot would narrow them right here.
 CF=.8
 for a in((7,L+4.6,-5.2,5.2),(-6.3,7.01,-5.2,5.2),(6.6,10,-10,10)): ch=ch.cut(flare(*a,D1,CF))
-for x in(0,L): ch=ch.cut(flare(x-1.45,x+1.45,-15.4,15.4,D1,CF))
+for x in(0,L): ch=ch.cut(flare(x-SR,x+SR,-15.4,15.4,D1,CF))
 for a in((8.2,14.5,-11.2,11.2),(45.5,52,-11.2,11.2),GR): ch=ch.cut(flare(*a,D1,.4))
 for x,y,q in[(a,b,1.65) for a,b in SCR]+[(-24,0,1.7)]: ch=ch.cut(flarec(x,y,q,D1,.4))
 # Lower XIAO support, one part glued into the groove. The rear end grips the board corner below the
@@ -158,7 +167,8 @@ yi=13-WW/2
 def wheel():
     w=cyly(0,0,11.6,yi,yi+WW).faces('<Y or >Y').edges().chamfer(.35)
     w=w.union(cyly(0,0,4.4,yi+WW-.1,16.1).faces('>Y').edges().fillet(.9))
-    w=w.cut(cyly(0,0,1.25,yi-1,15.15)).cut(cyly(0,0,1.6,yi-1,yi+.5))
+    # D-shaped hole for a press fit, flat side towards +z, with a round and wider mouth
+    w=w.cut(cyly(0,0,SH/2,yi-1,15.15).cut(box(-3,3,yi-2,16,SF-SH/2,3))).cut(cyly(0,0,SH/2+.35,yi-1,yi+.5))
     w=w.cut(cq.Workplane(cq.Solid.makeTorus(11.1,1.05,V(0,13,0),V(0,1,0))))
     for i in range(5):
         a=math.radians(90+72*i); w=w.cut(cyly(7*math.cos(a),7*math.sin(a),2,yi+WW-1.4,20))
@@ -168,7 +178,7 @@ P={'chassi':ch.val(),'kaross':bd.val(),'tak':tk.val(),'xiao_stod':stod.val()}
 i=0
 for x in(0,L):
     for r in(0,180):
-        i+=1; P[f'hjul{i}']=wh.val().rotate(V(0,0,0),V(0,0,1),r).translate(V(x,0,ZA))
+        i+=1; P[f'hjul{i}']=wh.val().rotate(V(0,0,0),V(0,0,1),r).rotate(V(0,0,0),V(0,1,0),0 if x else 90).translate(V(x,0,ZA)) # the rear motor stands up, so its flat faces +x
 if __name__=='__main__':
     for k,s in P.items():
         b=s.BoundingBox(); print(k,s.isValid(),len(s.Solids()),round(s.Volume()/1000,1),'cm3',[round(v,1) for v in(b.xmin,b.xmax,b.ymin,b.ymax,b.zmin,b.zmax)])

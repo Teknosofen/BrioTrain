@@ -194,7 +194,8 @@ The files are in `mechanics/cad/stl`, already turned for printing. The chassis i
 printed upside down. Openings that face the print bed have chamfers, 0.8 mm at the
 motors and axles, so that a widened first layer does not block the parts.
 
-1. Fit the motors in the chassis.
+1. Fit the motors in the chassis. Press the wheels on with the flat side of the hole
+   against the flat side of the shaft.
 2. Fit `xiao_stod`, with at most a drop of hot glue. It covers the rear axle slot,
    so the rear motor cannot be removed with it in place.
 3. Fit S1 in the rear cab wall.
@@ -302,7 +303,7 @@ shown as modules because they tie the classes together.
 | 6 | Whether to measure the cell voltage | Low-battery warning, one more pin |
 | 7 | DRV8833 module size, only measured in a photo | The holder; measure before printing `kaross` |
 | 8 | Whether the worm gears lock when the motors are off | Whether a child can push the train |
-| 9 | Motor shaft diameter, 2.5 mm assumed | Wheels; print one and try it first |
+| 9 | How tightly the wheels fit the D-shaped motor shaft, 3 mm and 2.5 mm across the flat | Wheels; print one and try it first |
 | 10 | Coupler for ordinary wagons | Wagon rear, other wagons |
 
 ## 7. Diagrams

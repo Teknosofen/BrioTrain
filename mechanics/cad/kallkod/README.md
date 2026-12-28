@@ -36,7 +36,7 @@ Origin on the rear axle centreline at groove bottom. X forward, Y left, Z up. Gr
 - Wagon: modelled around its own centre, moved by `XV`. Deck top `D`=19.
 
 ## Main parameters
-`L` wheelbase, `ZA` axle height, `WW` wheel width (`lok.py`); `AX`, `ZW`, `D`, `XV` (`vagn.py`).
+`L` wheelbase, `ZA` axle height, `WW` wheel width, `SH` motor shaft diameter, `SF` shaft across the flat (`lok.py`); `AX`, `ZW`, `D`, `XV` (`vagn.py`).
 `P`/`PV` are printed parts, `C`/`CV` bought components. Many positions are still literal numbers.
 
 Names: chassi=chassis, kaross=body, tak=roof, hjul=wheel, vagn=wagon, dragstang=drawbar,
@@ -75,4 +75,6 @@ Never charge through the TP4056 and the XIAO at the same time.
 - The front LED is a round 5 mm Adafruit 1938, which suits the 5.3 hole. Its legs must be bent within 3 mm of the
   base to clear C1. The second choice, a WS2812 on a small board, would need a new mount.
 - Only 1 mm behind the charger module in the wagon; consider 2.5.
-- Motor shaft is 2.5 round in the STEP file. Measure it and test print one wheel first.
+- The motor shaft is D-shaped, 3.0 in diameter and 2.5 across the flat, measured. `MotorBody.step` has a round 2.5
+  shaft, so `lok.py` replaces it. The wheel hole has exactly the same size as the shaft: test print one wheel first, and
+  adjust the hole if it is too tight or too loose.
