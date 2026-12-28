@@ -3,14 +3,14 @@
 A Wi-Fi controlled locomotive for BRIO-style wooden trains and tracks. It is
 driven from a web page on a phone, with no app to install.
 
-- **Controller:** Seeed Studio XIAO ESP32-S3
-- **Power:** single Li-ion cell, charged over USB-C by the XIAO
+- **Controller:** Seeed Studio XIAO ESP32-C3
+- **Power:** single 18650 Li-ion cell in a wagon, charged over USB-C by the XIAO
 - **Drive:** DC/DC boost to 9 V, DRV8871 motor driver, two motors (one per axle)
-- **Light:** RGB LED at the front
+- **Light:** RGB LED at the front, in any color
 - **Network:** own Wi-Fi access point, and optionally your home network
 
-**Status:** the firmware builds but has not been run on hardware yet. Electronics
-and mechanics are at the concept stage.
+**Status:** the firmware runs on the XIAO and the web page works. Motors and LED have
+not been tested yet. The mechanics are drawn and ready to print.
 
 ## Drive the train
 

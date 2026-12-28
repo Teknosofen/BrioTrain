@@ -2,8 +2,12 @@
 
 | Folder | Contents |
 | --- | --- |
-| `cad/` | Editable source models |
-| `stl/` | Files for 3D printing |
+| `cad/kallkod/` | Source of the model: CadQuery scripts, start with its README |
+| `cad/step/`, `cad/stl/` | Current model and files for 3D printing; `step/tag_komplett.step` is the whole train |
+| `cad/bilder/` | Pictures of the current model |
+| `cad/*.step` | Bought components |
+| `toytrain-overlamning/` | First version, for the XIAO ESP32-S3; do not print |
+| `stl/` | Not used |
 | `drawings/` | Dimensioned drawings and sketches |
 
 ## Measure before designing

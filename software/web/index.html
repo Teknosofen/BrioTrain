@@ -120,18 +120,33 @@ async function drive(speed) {
 $('speed').oninput = () => drive(Number($('speed').value));
 $('stop').onclick = () => drive(0);
 
-// Sends the headlight switch and color together.
+// Sends the headlight switch and color together. While the user drags in the color
+// picker this is called many times a second. As in drive(), only one request is on
+// its way at a time, and the newest setting is always sent last.
+let lightChanges = 0;      // lets us ignore status replies older than a change
+let lightWanted = false;   // there is a setting that has not been sent yet
+let lightSending = false;
 async function light() {
-  commands++;
-  try { await call('/api/light', { on: $('on').checked ? 1 : 0, color: $('color').value }); } catch {}
+  lightChanges++;
+  lightWanted = true;
+  if (lightSending) return;
+  lightSending = true;
+  while (lightWanted) {
+    lightWanted = false;
+    // The fields are read here, just before sending, so they are always the newest.
+    try { await call('/api/light', { on: $('on').checked ? 1 : 0, color: $('color').value }); } catch {}
+  }
+  lightSending = false;
 }
 $('on').onchange = light;
-$('color').onchange = light;
+$('color').oninput = light;    // while choosing, on phones that report it
+$('color').onchange = light;   // when the picker is closed
 
 // Fetches the status once a second. This also shows changes made from another
 // phone, and tells the train that the driver is still here.
 async function poll() {
   const before = commands;
+  const lightBefore = lightChanges;
   try {
     const status = await (await call('/api/status' + (driving ? '?driving=1' : ''))).json();
     $('link').textContent = '';
@@ -141,6 +156,9 @@ async function poll() {
       // The train was stopped, by another phone or by its safety timeout.
       if (status.speed === 0) driving = false;
       showSpeed(status.speed);
+    }
+    // The same goes for the headlight.
+    if (lightBefore === lightChanges && !lightSending) {
       $('on').checked = status.light.on;
       // Do not change the color while the user is choosing one.
       if (document.activeElement !== $('color')) $('color').value = status.light.color;

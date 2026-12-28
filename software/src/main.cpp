@@ -14,12 +14,23 @@
 #include "Motor.h"
 #include "TrainWifi.h"
 #include "WebUi.h"
+#include "config.h"
 #include <Arduino.h>
 
 // Global because the web server keeps using them after setup() has finished.
 static Motor motor;
 static Headlight headlight;
 static TrainWifi wifi;
+
+// Returns true when "interval" milliseconds have passed since it last did so.
+// "last" remembers that moment, so every use needs a variable of its own.
+static bool elapsed(uint32_t &last, uint32_t interval) {
+    const uint32_t now = millis();
+    // Unsigned subtraction stays correct when millis() wraps around after 49 days.
+    if (now - last < interval) return false;
+    last = now;
+    return true;
+}
 
 // Runs once at power-on or reset.
 void setup() {
@@ -32,13 +43,17 @@ void setup() {
     startWebUi(motor, headlight, wifi);
 }
 
-// Runs over and over. Nothing here may block for long, because the motor ramp and
-// the safety stop depend on it.
+// Runs over and over without any delay(), and starts each update() when it is due.
+// Nothing here may block for long, because the motor ramp and the safety stop
+// depend on it. The Wi-Fi and web server tasks have higher priority and interrupt
+// this loop whenever they have work to do, so it does not need to pause for them.
 void loop() {
-    motor.update();
-    headlight.update();
-    wifi.update();
-    // Gives other tasks time to run. 200 rounds per second is plenty for a
-    // smooth ramp.
-    delay(5);
+    // "static" keeps the values from one round to the next.
+    static uint32_t lastMotor = 0;
+    static uint32_t lastHeadlight = 0;
+    static uint32_t lastWifi = 0;
+
+    if (elapsed(lastMotor, MOTOR_UPDATE_MS)) motor.update();
+    if (elapsed(lastHeadlight, HEADLIGHT_UPDATE_MS)) headlight.update();
+    if (elapsed(lastWifi, WIFI_UPDATE_MS)) wifi.update();
 }

@@ -153,9 +153,18 @@ def render_svg(svg, folder):
     return png, width, height
 
 
-def add_picture(document, svg, caption, number, folder):
-    """Adds a diagram as large as the landscape page allows, with a caption."""
-    png, width, height = render_svg(svg, folder)
+def png_size(png):
+    """Reads width and height, which are always in the same place in a PNG file."""
+    header = png.read_bytes()[:24]
+    return int.from_bytes(header[16:20], "big"), int.from_bytes(header[20:24], "big")
+
+
+def add_picture(document, source, caption, number, folder):
+    """Adds an SVG or PNG as large as the landscape page allows, with a caption."""
+    if source.suffix == ".png":
+        png, (width, height) = source, png_size(source)
+    else:
+        png, width, height = render_svg(source, folder)
     # Leave room for the heading above and the caption below.
     scale = min((PAGE_LONG - 2 * MARGIN) / width, Cm(14) / height)
     paragraph = document.add_paragraph()

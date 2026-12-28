@@ -5,6 +5,13 @@
 
 // Everything you are likely to change while building the train is in this file.
 
+// ---------- Timing of the main loop ----------
+// loop() runs as fast as it can and calls each update() when its interval has
+// passed. All values are in milliseconds.
+static constexpr uint32_t MOTOR_UPDATE_MS = 5;      // 200 steps per second, a smooth ramp
+static constexpr uint32_t HEADLIGHT_UPDATE_MS = 20; // 50 colors per second look continuous
+static constexpr uint32_t WIFI_UPDATE_MS = 10;      // also answers name lookups from phones
+
 // ---------- Network ----------
 // Name of the Wi-Fi network that the train itself creates.
 static constexpr char AP_SSID[] = "BrioTrain";
@@ -20,10 +27,13 @@ static constexpr uint32_t WIFI_CONNECT_TIMEOUT_MS = 15000;
 static constexpr uint32_t WIFI_RETRY_INTERVAL_MS = 60000;
 
 // ---------- Motor (DRV8871, both motors in parallel) ----------
-// The DRV8871 is controlled by two logic inputs, IN1 and IN2. "D0" and "D1"
-// are the pin names printed on the XIAO board (GPIO1 and GPIO2).
-static constexpr uint8_t PIN_MOTOR_IN1 = D0;
-static constexpr uint8_t PIN_MOTOR_IN2 = D1;
+// The DRV8871 is controlled by two logic inputs, IN1 and IN2. "D1" and "D2"
+// are the pin names printed on the XIAO board (GPIO3 and GPIO4).
+// Do not use D0, D8 or D9 on the ESP32-C3: the chip reads them at start-up to
+// choose its boot mode, and a connected circuit could keep it from starting.
+// D6 is best avoided too, because it sends out text during start-up.
+static constexpr uint8_t PIN_MOTOR_IN1 = D1;
+static constexpr uint8_t PIN_MOTOR_IN2 = D2;
 static constexpr bool MOTOR_REVERSED = false;  // true if "forward" runs backwards
 
 // PWM frequency. The DRV8871 accepts up to 200 kHz.
@@ -49,6 +59,15 @@ static constexpr uint32_t DRIVE_TIMEOUT_MS = 3000;
 
 // ---------- Front RGB LED (WS2812) ----------
 // A WS2812 has its own controller chip and needs only one data wire (DIN).
-static constexpr uint8_t PIN_LED_DATA = D8;
-// Color at power-on, written as 0xRRGGBB.
+static constexpr uint8_t PIN_LED_DATA = D10;
+// The order in which the LED expects its three color bytes.
+// true  = red, green, blue: round 5 mm LED, Adafruit 1938
+// false = green, red, blue: the usual square WS2812 on a small circuit board
+// If red and green are swapped on the train, change this value.
+static constexpr bool LED_ORDER_RGB = true;
+// Color until the user has chosen one, written as 0xRRGGBB.
 static constexpr uint32_t LED_DEFAULT_COLOR = 0xFFB450; // warm white
+// A chosen color is saved to flash when it has been left unchanged for this long.
+// Flash wears out after many writes, and dragging in the color picker produces
+// many colors per second, so they must not all be saved.
+static constexpr uint32_t LED_SAVE_DELAY_MS = 2000;

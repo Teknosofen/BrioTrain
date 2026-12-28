@@ -1,6 +1,6 @@
 # Software
 
-PlatformIO project, Arduino framework, for the Seeed Studio XIAO ESP32-S3.
+PlatformIO project, Arduino framework, for the Seeed Studio XIAO ESP32-C3.
 
 ## Build and upload
 
@@ -53,7 +53,7 @@ POST fields are form encoded. Errors return status 400 with a text message.
 | `GET /api/status` | `?driving=1` keeps the train running | Speed, light and Wi-Fi state |
 | `POST /api/drive` | `speed` -100 to 100 | Ramps to the speed; negative is reverse |
 | `POST /api/stop` | | Stops without ramp |
-| `POST /api/light` | `on` 0 or 1, `color` `#rrggbb` | Sets the front LED |
+| `POST /api/light` | `on` 0 or 1, `color` `#rrggbb` | Sets the front LED; the color is saved after 2 seconds |
 | `GET /api/wifi/scan` | | Repeat until `scanning` is false |
 | `POST /api/wifi/connect` | `ssid`, `password` | Saves and connects |
 | `POST /api/wifi/forget` | | Removes the saved network |

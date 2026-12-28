@@ -7,7 +7,7 @@
 <text x="405.0" y="76" font-size="12" text-anchor="middle" fill="#222222">runs when a request arrives</text>
 <rect x="710" y="40" width="270" height="330" rx="6" fill="#ffffff" stroke="#999999" stroke-width="1.5" stroke-dasharray="6 4"/>
 <text x="845.0" y="60" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">loop() task</text>
-<text x="845.0" y="76" font-size="12" text-anchor="middle" fill="#222222">calls every update(), about 200 times/s</text>
+<text x="845.0" y="76" font-size="12" text-anchor="middle" fill="#222222">calls each update() on its own timer</text>
 <rect x="30" y="180" width="150" height="80" rx="6" fill="#f5f5f5" stroke="#888888" stroke-width="1.5"/>
 <text x="105.0" y="208.0" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">Phone browser</text>
 <text x="105.0" y="224.0" font-size="12" text-anchor="middle" fill="#222222">web/index.html</text>
@@ -23,16 +23,16 @@
 <text x="845.0" y="144.5" font-size="12" text-anchor="middle" fill="#222222">ramp, limit, safety stop</text>
 <rect x="740" y="190" width="210" height="65" rx="6" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
 <text x="845.0" y="218.5" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">Headlight</text>
-<text x="845.0" y="234.5" font-size="12" text-anchor="middle" fill="#222222">color and on/off</text>
+<text x="845.0" y="234.5" font-size="12" text-anchor="middle" fill="#222222">color and on/off, saved color</text>
 <rect x="740" y="280" width="210" height="65" rx="6" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
 <text x="845.0" y="308.5" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">TrainWifi</text>
 <text x="845.0" y="324.5" font-size="12" text-anchor="middle" fill="#222222">access point, home network</text>
 <rect x="1080" y="100" width="160" height="65" rx="6" fill="#f5f5f5" stroke="#888888" stroke-width="1.5"/>
 <text x="1160.0" y="128.5" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">DRV8871</text>
 <text x="1160.0" y="144.5" font-size="12" text-anchor="middle" fill="#222222">two PWM signals</text>
-<rect x="1080" y="190" width="160" height="65" rx="6" fill="#f5f5f5" stroke="#888888" stroke-width="1.5"/>
-<text x="1160.0" y="218.5" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">WS2812</text>
-<text x="1160.0" y="234.5" font-size="12" text-anchor="middle" fill="#222222">one data line</text>
+<rect x="1070" y="190" width="180" height="65" rx="6" fill="#f5f5f5" stroke="#888888" stroke-width="1.5"/>
+<text x="1160.0" y="218.5" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">WS2812, flash</text>
+<text x="1160.0" y="234.5" font-size="12" text-anchor="middle" fill="#222222">one data line, saved color</text>
 <rect x="1080" y="280" width="160" height="65" rx="6" fill="#f5f5f5" stroke="#888888" stroke-width="1.5"/>
 <text x="1160.0" y="308.5" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">Wi-Fi radio, flash</text>
 <text x="1160.0" y="324.5" font-size="12" text-anchor="middle" fill="#222222">saved credentials</text>
@@ -51,6 +51,6 @@
 <rect x="567.45" y="304.0" width="115.1" height="16" fill="#ffffff"/>
 <text x="625" y="316.0" font-size="12" text-anchor="middle" fill="#444444">configure, forget</text>
 <path d="M950 132 L1080 132" fill="none" stroke="#4f8a3c" stroke-width="1.8" marker-end="url(#arrow-4f8a3c-end)"/>
-<path d="M950 222 L1080 222" fill="none" stroke="#4f8a3c" stroke-width="1.8" marker-end="url(#arrow-4f8a3c-end)"/>
+<path d="M950 222 L1070 222" fill="none" stroke="#4f8a3c" stroke-width="1.8" marker-start="url(#arrow-4f8a3c-start)" marker-end="url(#arrow-4f8a3c-end)"/>
 <path d="M950 312 L1080 312" fill="none" stroke="#4f8a3c" stroke-width="1.8" marker-start="url(#arrow-4f8a3c-start)" marker-end="url(#arrow-4f8a3c-end)"/>
 </svg>

@@ -1,0 +1,5 @@
+Jag fortsätter ett projekt från ett annat Claude-konto: ett litet 3D-utskrivet tåg för Brio-räls. Allt ligger i den bifogade zip-filen.
+
+Packa upp den och läs OVERLAMNING.md och cad-kallkod/README.md. Installera cad-kallkod/requirements.txt och kör lok.py, vagn.py och kontroll.py, så att du vet att modellen går att bygga utan krockar.
+
+Sammanfatta sedan kort var projektet står och vilka frågor som är öppna. Ändra inget förrän jag har sagt vad vi ska göra.

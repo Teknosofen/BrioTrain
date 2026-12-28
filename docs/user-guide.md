@@ -13,7 +13,9 @@ Your phone may warn that the network has no internet. Choose to stay connected.
 
 - **Slider:** right is forward, left is reverse, the middle is stop.
 - **STOP:** stops the train at once.
-- **Headlight:** turns the front light on or off and sets its color.
+- **Headlight:** turns the front light on or off. Tap the colored field to choose
+  a color. The train remembers it after 2 seconds, also when switched off. The
+  light itself is always on when the train starts.
 
 The train stops by itself after about 3 seconds if your phone locks, closes the
 page or goes out of range.
@@ -35,5 +37,6 @@ the people in range.
 
 ## Charge
 
-Leave the train **switched on** and connect a USB-C cable. Do not leave it charging
+Leave the train **switched on** and the battery wagon connected, and connect a USB-C
+cable to the back of the locomotive. Do not leave it charging
 unattended.

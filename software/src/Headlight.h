@@ -2,14 +2,17 @@
 
 #pragma once
 #include <Arduino.h>
+#include <Preferences.h>
 #include <atomic>
 
 // Front WS2812 RGB LED. set() may be called from any task.
 class Headlight {
 public:
-    // Turns the LED on in its default color. Call once from setup().
+    // Turns the LED on in the color used last time, or the default color the first
+    // time. Call once from setup().
     void begin();
-    // Sends a changed color to the LED. Does nothing if nothing has changed.
+    // Sends a changed color to the LED, and saves it to flash once the user has
+    // settled on it. Does nothing if nothing has changed.
     void update(); // call from loop()
     // Stores the new setting; rgb is 0xRRGGBB. The color is remembered while the
     // light is off.
@@ -24,4 +27,9 @@ private:
     std::atomic<bool> _on{true};
     std::atomic<uint32_t> _color{0};
     std::atomic<bool> _changed{false};
+
+    // Only used by begin() and update(), so these need no protection.
+    Preferences _prefs;        // storage in flash that survives power-off
+    uint32_t _savedColor = 0;  // the color that is in flash now
+    uint32_t _lastChange = 0;  // millis() when the setting last changed
 };

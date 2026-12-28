@@ -1,0 +1,24 @@
+Jag samlar allt i ett paket: ett överlämningsdokument med historik och beslut, skripten och alla färdiga filer.
+
+Allt du behöver för att fortsätta ligger i toytrain-overlamning.zip (5,5 MB). Själva chatten kan jag inte flytta mellan konton, så historiken följer med som en sammanfattning och inte ordagrant. Jag har packat upp paketet på nytt och testat det: modellen byggs utan krockar och STL-filerna stämmer med de senaste.
+
+Så gör du
+
+Ladda ner zip-filen till datorn medan du är inloggad här.
+Logga in på det andra kontot och starta en ny chatt.
+Bifoga zip-filen och klistra in texten från STARTPROMPT.txt. Den ber Claude läsa in sig, testa modellen och sammanfatta läget innan något ändras.
+
+Det här finns i paketet
+
+OVERLAMNING.md: mål, vad du har bestämt, hur modellen växte fram, utskrifts- och inköpslista, källor, antaganden och öppna frågor
+cad-kallkod/: skripten, README med kopplingstabell och dina fyra komponentfiler
+filer/: alla delar som STL och STEP, samt hela loket och hela tåget
+bilder/: de senaste bilderna
+
+Bra att veta
+
+Det finns inga publicerade artefakter att flytta, bara filer, och de aktuella är med.
+Det du har gjort i Claude Code eller Fusion finns inte med, till exempel kabelbilden och brytaren. Bifoga det separat om du vill ha med det.
+Behöver du chatten ordagrant får du spara den själv innan du lämnar kontot.
+
+Öppna när du fortsätter är måtten på strömbrytaren, C1 och C2, avståndet bakom laddmodulen i vagnen, och programvaran till XIAO.
