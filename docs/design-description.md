@@ -77,20 +77,20 @@ stranded wire, preferably with silicone insulation.
 | --- | --- | --- | --- | --- | --- |
 | W1 | Cell + | Switch S1, input, through J1 | Red | 22 AWG | All battery current |
 | W2 | Cell - | Common ground point, through J1 | Black | 22 AWG | All battery current |
-| W3 | Switch S1, output | DRV8833 VCC | Red | 22 AWG | Motor power |
+| W3 | Switch S1, output | DRV8833 VM | Red | 22 AWG | Motor power |
 | W4 | Switch S1, output | XIAO BAT+ | Red | 26 AWG | XIAO supply and charging |
 | W5 | Switch S1, output | LED, +5V leg | Red | 26 AWG | LED supply |
 | W6 | Common ground point | DRV8833 GND | Black | 22 AWG | Motor power return |
 | W7 | Common ground point | XIAO BAT- | Black | 26 AWG | XIAO ground |
 | W8 | Common ground point | LED, ground leg | Black | 26 AWG | LED ground |
-| W9 | XIAO 3V3 | DRV8833 EEP | Orange | 28 AWG | Wakes the driver; only if needed |
-| W10 | XIAO D1 | DRV8833 IN1 and IN3 | Yellow | 28 AWG | Motor signal |
-| W11 | XIAO D2 | DRV8833 IN2 and IN4 | Green | 28 AWG | Motor signal |
+| W9 | XIAO 3V3 | DRV8833 STBY | Orange | 28 AWG | Wakes the driver |
+| W10 | XIAO D1 | DRV8833 AIN1 and BIN1 | Yellow | 28 AWG | Motor signal |
+| W11 | XIAO D2 | DRV8833 AIN2 and BIN2 | Green | 28 AWG | Motor signal |
 | W12 | XIAO D10 | LED, data in leg, through R1 | Blue | 28 AWG | LED data |
-| W13 | DRV8833 OUT1 | Motor 1 + | Brown | 24 AWG | Motor current |
-| W14 | DRV8833 OUT2 | Motor 1 - | Violet | 24 AWG | Motor current |
-| W15 | DRV8833 OUT3 | Motor 2 + | Brown | 24 AWG | Motor current |
-| W16 | DRV8833 OUT4 | Motor 2 - | Violet | 24 AWG | Motor current |
+| W13 | DRV8833 AO1 | Motor 1 + | Brown | 24 AWG | Motor current |
+| W14 | DRV8833 AO2 | Motor 1 - | Violet | 24 AWG | Motor current |
+| W15 | DRV8833 BO1 | Motor 2 + | Brown | 24 AWG | Motor current |
+| W16 | DRV8833 BO2 | Motor 2 - | Violet | 24 AWG | Motor current |
 
 22 AWG is about 0.33 mm², 24 AWG 0.2 mm², 26 AWG 0.13 mm² and 28 AWG 0.08 mm².
 
@@ -114,12 +114,13 @@ must be polarized, so that it cannot be connected backwards, and rated for at le
 
 | No. | Value | Location | Purpose |
 | --- | --- | --- | --- |
-| C1 | 470 uF, 6.3 V or higher | DRV8833 VCC to GND | Supports the cell when the motors start |
-| C2 | 0.1 uF ceramic | DRV8833 VCC to GND | Removes fast noise; skip if the module has one |
+| C1 | 470 uF, 6.3 V or higher | DRV8833 VM to GND | Supports the cell when the motors start |
+| C2 | 0.1 uF ceramic | DRV8833 VM to GND | Removes fast noise |
 | C3 | 0.1 uF ceramic | LED, +5V leg to ground leg | Removes fast noise |
 | C4, C5 | 0.1 uF ceramic | Across each motor's terminals | Reduces radio noise from the brushes |
 
-C1 is polarized: the side marked minus goes to ground.
+C1 is polarized: the longer leg goes to VM, and the side marked minus goes to ground.
+Solder C2 directly on the module. C1 can sit up to about 6 cm away, on short twisted wires.
 
 ### Terminals to get right
 
@@ -128,19 +129,19 @@ C1 is polarized: the side marked minus goes to ground.
   Reversed polarity can destroy the board.
 - **LED, Adafruit 1938:** the legs are, in order, data in, +5V, ground (the longest)
   and data out. Leave data out unconnected.
-- **DRV8833, EEP pin:** it must be high for the motors to run. Measure it before
-  fitting W9, as described in the electronics notes. Leave the ULT pin unconnected.
+- **DRV8833:** the names are printed on the underside. The outputs are in the order AO1,
+  AO2, BO2, BO1, so the last two are easily swapped. STBY must have 3.3 V or the motors
+  will not run. Leave the NC pins unconnected.
 - **Motors:** if one turns the wrong way, swap its two wires. If both do, set
   `MOTOR_REVERSED` in `config.h` instead.
 
 ### Assembly order
 
-1. Power the DRV8833 module alone and measure EEP, to see whether W9 is needed.
-2. Program the XIAO over USB before anything else is connected to it.
-3. Solder all cables with the cell out of its holder, USB unplugged and S1 off.
-4. Measure for short circuits from cell voltage to ground.
-5. Insulate every joint. Insert the cell and measure the polarity at J1, then connect it.
-6. Switch on with the wheels off the ground and test at low speed.
+1. Program the XIAO over USB before anything else is connected to it.
+2. Solder all cables with the cell out of its holder, USB unplugged and S1 off.
+3. Measure for short circuits from cell voltage to ground.
+4. Insulate every joint. Insert the cell and measure the polarity at J1, then connect it.
+5. Switch on with the wheels off the ground and test at low speed.
 
 With USB connected, parts of the circuit are live even with S1 off. Do not drive while
 charging.
@@ -174,7 +175,7 @@ drawn when the module has been measured.
 | --- | --- |
 | Motors | In the chassis, one lying at the front axle and one standing at the rear axle |
 | XIAO | Upright along the left cab wall, USB port to the rear, buttons and antenna connector to the front |
-| DRV8833 | Place not drawn yet |
+| DRV8833 | About 20.5 x 17.7 mm; place not drawn yet |
 | Antenna | Flat in a pocket in the roof, above the motors and boards |
 | LED | In a 5.3 mm hole at the front; bend the legs close to its base |
 | Cell | In a holder in the wagon |
@@ -295,7 +296,7 @@ shown as modules because they tie the classes together.
 | 4 | Lowest duty cycle that moves the train | `MOTOR_MIN_DUTY` |
 | 5 | LED behavior when the cell is nearly empty | Blue may fade; second choice is a WS2812 on a small PCB |
 | 6 | Whether to measure the cell voltage | Low-battery warning, one more pin |
-| 7 | Size of the DRV8833 module, S1 and C1 | Their places in the locomotive, not drawn yet |
+| 7 | Height of the DRV8833 module, size of S1 and C1 | Their places in the locomotive, not drawn yet |
 | 8 | Whether the worm gears lock when the motors are off | Whether a child can push the train |
 | 9 | Motor shaft diameter, 2.5 mm assumed | Wheels; print one and try it first |
 | 10 | Coupler for ordinary wagons | Wagon rear, other wagons |

@@ -30,8 +30,8 @@ static constexpr uint32_t WIFI_CONNECT_TIMEOUT_MS = 15000;
 static constexpr uint32_t WIFI_RETRY_INTERVAL_MS = 60000;
 
 // ---------- Motor (DRV8833, one bridge per motor) ----------
-// Both bridges get the same two signals, so the motors always run together: IN1 on
-// the module is joined to IN3, and IN2 to IN4. "D1" and "D2"
+// Both bridges get the same two signals, so the motors always run together: AIN1 on
+// the module is joined to BIN1, and AIN2 to BIN2. "D1" and "D2"
 // are the pin names printed on the XIAO board (GPIO3 and GPIO4).
 // Do not use D0, D8 or D9 on the ESP32-C3: the chip reads them at start-up to
 // choose its boot mode, and a connected circuit could keep it from starting.

@@ -9,10 +9,10 @@ The reasons behind the design are in the
 
 | XIAO pin | GPIO | Goes to |
 | --- | --- | --- |
-| D1 | 3 | DRV8833 IN1 and IN3 |
-| D2 | 4 | DRV8833 IN2 and IN4 |
+| D1 | 3 | DRV8833 AIN1 and BIN1 |
+| D2 | 4 | DRV8833 AIN2 and BIN2 |
 | D10 | 10 | WS2812 data in (DIN), through about 330 ohm |
-| 3V3 | | DRV8833 EEP, only if the module needs it; see below |
+| 3V3 | | DRV8833 STBY, always connected; see below |
 | GND | | Common ground for everything |
 | BAT+ / BAT- | | Cell, through connector J1 and the switch. Check the + and - markings |
 
@@ -26,7 +26,7 @@ its two wires.
 
 **Motor control.** The DRV8833 has no PWM and direction pins. Each bridge has two inputs:
 
-| IN1 | IN2 | Motor |
+| AIN1, BIN1 | AIN2, BIN2 | Motor |
 | --- | --- | --- |
 | 0 | 0 | Coast |
 | 1 | 0 | Forward |
@@ -40,15 +40,20 @@ pulses the other for speed.
 cell. The DRV8833 works from 2.7 V. The top speed falls somewhat as the cell empties.
 To limit the motor voltage, lower `MOTOR_MAX_VOLTAGE` in `config.h`.
 
-**Waking the driver.** The module's EEP pin is nSLEEP and must be high. A solder
-bridge on the module, often marked J1, may already do this. Measure EEP with the
-module powered and EEP unconnected:
+**Driver module.** The red 16-pin DRV8833 board has the same layout as a TB6612FNG
+board. The names are printed on the underside. The pins in each row, starting at the VM end:
 
-- Near the supply voltage: leave it unconnected. Do not join it to the XIAO, whose
-  3.3 V pin must not be fed from the cell.
-- Near 0 V: connect it to 3V3 (cable W9).
+| Row | Pins |
+| --- | --- |
+| Outputs | VM, NC, GND, AO1, AO2, BO2, BO1, GND |
+| Inputs | NC, AIN2, AIN1, STBY, BIN1, BIN2, NC, GND |
 
-The ULT pin only reports faults and is left unconnected.
+NC pins are not connected. Smaller DRV8833 boards call the same signals IN1-IN4,
+OUT1-OUT4, EEP (STBY) and VCC (VM).
+
+**Waking the driver.** STBY is the chip's nSLEEP pin. The chip pulls it low by itself,
+which turns the motors off, and no pull-up resistor is visible on the board. It is therefore always connected
+to 3V3 (cable W9). It needs at least 2.5 V.
 
 **Current.** A seller of motors with the same ratings lists 0.15 A each when stalled,
 and similar types up to 0.75 A. Both are within the 1.5 A per bridge of the DRV8833.
@@ -95,7 +100,7 @@ roughly 8 hours. Use a cell that is rated for at least 380 mA charging.
 
 **Pins to avoid.** Leave D0, D8 and D9 (GPIO2, 8 and 9) unconnected. The ESP32-C3
 reads them at start-up to choose its boot mode. The DRV8833 pulls its inputs low,
-which could keep the board from starting if IN1 or IN2 were on one of them.
+which could keep the board from starting if a motor signal were on one of them.
 
 **Antenna.** Fit the supplied antenna and keep it away from the motors and cell.
 

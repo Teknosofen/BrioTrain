@@ -62,7 +62,8 @@ Never charge through the TP4056 and the XIAO at the same time.
 
 ## Open points
 - The electronics now use a DRV8833 module without a boost converter. The model still shows the DRV8871 and the XL6009
-  boost board; the new holder waits for the measured size of the module. This will change `kaross` and perhaps `chassi`.
+  boost board. The new module is about 20.5 x 17.7 mm, measured in a photo, with no screw holes; the holder waits for
+  its height and a check of the size. A reserve MT3608 boost board is 37.5 x 17 mm according to the shop. This will change `kaross` and perhaps `chassi`.
 - Power switch, C1 and C2: dimensions needed, not modelled. Free space behind the rear motor: 14 x 10 x 8.
 - The front LED is a round 5 mm Adafruit 1938, which suits the 5.3 hole. Its legs must be bent within 3 mm of the
   base to clear the boost board. The second choice, a WS2812 on a small board, would need a new mount.

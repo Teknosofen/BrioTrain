@@ -2,7 +2,7 @@ Item,Qty,Description,Notes
 1,1,Seeed Studio XIAO ESP32-C3,With antenna
 2,1,"Li-ion cell 18650, 3.7 V",Must have a protection circuit; must fit the holder and accept 380 mA charging
 3,0,MT3608 boost module (reserve),Only if the motors are too weak on cell voltage; set to 5.0 V. Not XL6009: it needs at least 5 V in
-4,1,DRV8833 motor driver module,Dual bridge; one per motor
+4,1,DRV8833 motor driver module,"Red 16-pin type with STBY pin, about 20.5 x 17.7 mm; one bridge per motor"
 5,2,"N20 worm gear motor, 3 V, 42:1, 95 rpm, double shaft",One per axle
 6,1,"Adafruit 1938 NeoPixel, 5 mm round","WS2812 type; powered from the cell; data on D10. Second choice: WS2812 on a small PCB"
 7,1,Resistor 330 ohm,R1; in series with the WS2812 data line

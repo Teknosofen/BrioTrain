@@ -88,7 +88,7 @@ void Motor::write(float percent) {
     // The pulsed input is low while driving and high while braking, so it gets
     // the inverse of the drive duty cycle.
     const uint32_t brake = lroundf((1.0f - duty) * PWM_MAX);
-    // Forward: IN1 high, IN2 pulsed. Reverse: the other way round.
+    // Forward: AIN1 and BIN1 high, AIN2 and BIN2 pulsed. Reverse: the other way round.
     ledcWrite(CH_IN1, percent > 0 ? PWM_MAX : brake);
     ledcWrite(CH_IN2, percent > 0 ? brake : PWM_MAX);
 }
