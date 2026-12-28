@@ -55,7 +55,8 @@ xiao_stod=lower XIAO support, antenn=antenna, hallare=cell holder, laddmodul=cha
 
 ## Antenna
 The antenna supplied with the C3 (40 x 20 mm, 80 mm cable) lies flat in the roof. Turn the end nearest the solder joint
-to the rear, push the other end into the slot and stick it to the ceiling. Connect the cable before gluing the roof.
+to the rear, push the other end into the slot and stick it to the ceiling with its own tape. The cable runs forward from
+the joint and must bend down before the slot (x = `AM`), which is only 1.2 high. Connect it before gluing the roof.
 
 ## Assembly order that matters
 Motors first, then `xiao_stod`: its bar crosses the axle slot of the rear motor. Fix it with a drop of hot glue or

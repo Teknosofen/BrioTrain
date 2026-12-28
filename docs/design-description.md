@@ -202,8 +202,17 @@ motors and axles, so that a widened first layer does not block the parts.
 4. Push the XIAO and the DRV8833, with cables soldered, into the body from below.
 5. Glue C1 in its pocket.
 6. Lower the body onto the chassis and fasten it with screws.
-7. Put the antenna in the roof with its solder joint to the rear, connect its cable
-   and test the train. Glue the roof last.
+7. Fit the antenna in the roof as described below, connect its cable and test the train.
+   Glue the roof last.
+
+The antenna has its own adhesive tape. Fit it like this:
+
+1. Turn the short end nearest the solder joint to the rear, with the text and cable down.
+2. Peel off the backing paper and slide the front end into the closed slot in the roof.
+   Only the antenna goes in there; the slot is too low for the cable as well.
+3. Press the whole antenna flat against the roof, but not on the solder joint.
+4. Bend the cable gently down just behind the slot, towards the connector on the XIAO.
+   Do not pull on the solder joint.
 
 The wheels, tyres and LED are small enough to swallow, so they must sit firmly. The
 cell must be behind a screwed cover.
