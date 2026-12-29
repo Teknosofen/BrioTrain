@@ -28,6 +28,16 @@ page or goes out of range.
 
 Give every train a different name. The name is shown at the top of the page.
 
+## Choose a picture
+
+1. Stop the train and open **Train picture** on the control page.
+2. Choose a photo. The middle of it is used, and you see a preview.
+3. Press **Save picture**. The train keeps it, also when switched off.
+
+**Use original picture** brings the first picture back. If no photo can be chosen, open
+**http://192.168.4.1** in your phone's normal browser. Everyone who can reach the train sees the picture
+and can change it.
+
 ## Use your home Wi-Fi
 
 1. Open **Wi-Fi setup** on the control page.

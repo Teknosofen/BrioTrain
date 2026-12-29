@@ -16,6 +16,10 @@ namespace {
 // Port 80 is the standard port, so the address needs no port number.
 AsyncWebServer server(80);
 
+// The request that is sending a new picture right now, or nullptr. A picture arrives in
+// many pieces, and two phones must not write to the same file at the same time.
+AsyncWebServerRequest *uploader = nullptr;
+
 // Sends a JSON document as the reply.
 void sendJson(AsyncWebServerRequest *request, const JsonDocument &doc) {
     String body;
@@ -76,7 +80,7 @@ void sendScan(AsyncWebServerRequest *request) {
 }
 } // namespace
 
-void startWebUi(Motor &motor, Headlight &headlight, TrainWifi &wifi) {
+void startWebUi(Motor &motor, Headlight &headlight, Picture &picture, TrainWifi &wifi) {
     // --- Control page ---
     server.on("/", HTTP_GET, [](AsyncWebServerRequest *request) {
         request->send(200, "text/html", INDEX_HTML);
@@ -96,6 +100,9 @@ void startWebUi(Motor &motor, Headlight &headlight, TrainWifi &wifi) {
         doc["speed"] = motor.target();
         doc["light"]["on"] = headlight.isOn();
         doc["light"]["color"] = color;
+        // As text, because the page only compares it.
+        doc["picture"]["id"] = String(picture.id(), HEX);
+        doc["picture"]["custom"] = picture.isCustom();
         doc["wifi"]["state"] = stateName(wifi.state());
         doc["wifi"]["ssid"] = wifi.ssid();
         doc["wifi"]["ip"] = WiFi.localIP().toString();
@@ -153,6 +160,82 @@ void startWebUi(Motor &motor, Headlight &headlight, TrainWifi &wifi) {
         wifi.rename(name);
         request->send(204);
     });
+
+    // --- Picture at the top of the page ---
+    // This address must come before the shorter /api/picture, which would match it too.
+    server.on("/api/picture/reset", HTTP_POST, [&](AsyncWebServerRequest *request) {
+        motor.stop(); // see the upload below
+        if (picture.reset()) {
+            request->send(204);
+        } else {
+            request->send(503, "text/plain", "Could not change the picture. Try again.");
+        }
+    });
+
+    server.on("/api/picture", HTTP_GET, [&](AsyncWebServerRequest *request) {
+        const String type = "application/octet-stream";
+        AsyncWebServerResponse *response;
+        if (picture.isCustom()) {
+            // The server calls this function each time it has room to send some more.
+            const uint32_t id = picture.id();
+            response = request->beginResponse(
+                type, Picture::BYTES, [&picture, id](uint8_t *buffer, size_t space, size_t sent) {
+                    // If the picture was changed meanwhile, end here instead of mixing the
+                    // two. The page then notices that data is missing, and tries again.
+                    if (picture.id() != id) return static_cast<size_t>(0);
+                    return picture.read(buffer, min(space, Picture::BYTES - sent), sent);
+                });
+        } else {
+            response = request->beginResponse(200, type, Picture::original(), Picture::BYTES);
+        }
+        // The page asks for /api/picture?id=..., so a new picture has a new address and the
+        // browser may keep this one. That saves a second or so each time the page is opened.
+        const bool current = request->hasParam("id") &&
+                             request->getParam("id")->value() == String(picture.id(), HEX);
+        response->addHeader("Cache-Control", current ? "max-age=31536000" : "no-store");
+        request->send(response);
+    });
+
+    // The body is the picture itself. The second function below receives it piece by piece,
+    // and the first one is called at the end to answer.
+    server.on(
+        "/api/picture", HTTP_POST,
+        [&](AsyncWebServerRequest *request) {
+            if (uploader != request) {
+                // The upload was never started, see below.
+                if (request->contentLength() != Picture::BYTES) {
+                    request->send(400, "text/plain", "The picture must be 115200 bytes");
+                } else {
+                    request->send(503, "text/plain", "Could not save the picture. Try again.");
+                }
+                return;
+            }
+            uploader = nullptr;
+            if (picture.uploadEnd()) {
+                request->send(204);
+            } else {
+                request->send(503, "text/plain", "Could not save the picture. Try again.");
+            }
+        },
+        nullptr, // for files sent from a form, which we do not use
+        [&](AsyncWebServerRequest *request, uint8_t *data, size_t length, size_t index,
+            size_t total) {
+            if (index == 0) {
+                if (uploader != nullptr || total != Picture::BYTES) return;
+                // Writing to flash pauses the rest of the program for short moments, so do
+                // not do it at speed.
+                motor.stop();
+                if (!picture.uploadBegin()) return;
+                uploader = request;
+                // If the phone disappears half way, make room for the next attempt.
+                request->onDisconnect([&picture, request]() {
+                    if (uploader != request) return;
+                    uploader = nullptr;
+                    picture.uploadCancel();
+                });
+            }
+            if (uploader == request) picture.uploadWrite(data, length);
+        });
 
     // --- Wi-Fi setup ---
     server.on("/api/wifi/scan", HTTP_GET, sendScan);

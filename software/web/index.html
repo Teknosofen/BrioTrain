@@ -15,11 +15,15 @@
   /* Page layout: one narrow column that fits a phone */
   body { margin: 0 auto; max-width: 30rem; padding: 1rem; background: var(--bg); color: var(--text);
          font: 1rem/1.4 system-ui, sans-serif; }
-  h1 { margin: 0 0 .75rem; font-size: 1.5rem; }
+  h1 { margin: 0 0 .75rem; font-size: 1.5rem; text-align: center; }
+  /* The picture is small enough to leave room for STOP without scrolling. Its place is
+     reserved from the start, so that nothing moves when it arrives. */
+  canvas { display: block; width: 11rem; height: 11rem; margin: 0 auto .5rem; border-radius: 16px; background: var(--card); }
+  [hidden] { display: none !important; }
   section, details { background: var(--card); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
   summary { font-weight: 600; cursor: pointer; }
   /* Form controls, at least 44 pixels high so they are easy to hit */
-  button, select, input:not([type]), input[type=password] { font: inherit; width: 100%; min-height: 2.75rem;
+  button, select, input:not([type]), input[type=password], input[type=file] { font: inherit; width: 100%; min-height: 2.75rem;
          margin-top: .5rem; padding: 0 .75rem; border-radius: 8px; border: 1px solid #8888; }
   button { cursor: pointer; }
   /* Driving controls: STOP is deliberately the largest target. touch-action
@@ -37,6 +41,8 @@
 </style>
 </head>
 <body>
+<!-- Drawn by showPicture() as soon as the train answers -->
+<canvas id="picture" width="240" height="240" role="img" aria-label="Picture of this train"></canvas>
 <!-- Replaced by the name of the train as soon as it answers -->
 <h1 id="name">BrioTrain</h1>
 <!-- Shows a warning when the train does not answer -->
@@ -68,6 +74,20 @@
   <p id="renamed" role="status"></p>
 </details>
 
+<!-- Picture at the top of the page -->
+<details>
+  <summary>Train picture</summary>
+  <label>Choose a photo <input id="photo" type="file" accept="image/*"></label>
+  <div id="chosen" hidden>
+    <p>The middle of the photo is used:</p>
+    <canvas id="preview" width="240" height="240" role="img" aria-label="Preview"></canvas>
+    <button id="savepicture">Save picture</button>
+  </div>
+  <button id="resetpicture" hidden>Use original picture</button>
+  <p>The train stops when the picture is changed.</p>
+  <p id="picturemessage" role="status"></p>
+</details>
+
 <!-- Home network setup, folded away because it is rarely needed -->
 <details>
   <summary>Wi-Fi setup</summary>
@@ -91,11 +111,12 @@ let commands = 0;      // lets us ignore status replies older than a command
 let wanted = null;     // newest speed not yet sent
 let sending = false;
 
-// Sends a request to the train. With "form" it is a POST with those fields,
-// otherwise a GET. Gives up after 4 seconds and throws an error on failure.
-async function call(path, form) {
-  const options = { signal: AbortSignal.timeout(4000) };
-  if (form) { options.method = 'POST'; options.body = new URLSearchParams(form); }
+// Sends a request to the train. With "form" it is a POST with those fields, or with
+// raw data if it is a Blob, otherwise a GET. Gives up after 4 seconds, unless another
+// time is given, and throws an error on failure.
+async function call(path, form, timeout = 4000) {
+  const options = { signal: AbortSignal.timeout(timeout) };
+  if (form) { options.method = 'POST'; options.body = form instanceof Blob ? form : new URLSearchParams(form); }
   const reply = await fetch(path, options);
   if (!reply.ok) throw new Error(await reply.text());
   return reply;
@@ -167,6 +188,8 @@ async function poll() {
       $('name').textContent = document.title = status.name;
       $('newname').value = status.name;
     }
+    $('resetpicture').hidden = !status.picture.custom;
+    showPicture(status.picture.id);   // no await: driving must not wait for it
     // Skip the reply if the user did something while it was on its way, otherwise
     // the slider would jump back for a moment.
     if (before === commands && !sending) {
@@ -207,6 +230,78 @@ $('rename').onsubmit = async event => {
     $('renamed').textContent = 'Saved. The train restarts. Join its Wi-Fi network ' +
       (name ? `"${name}"` : 'with the original name') + ' to continue.';
   } catch (error) { $('renamed').textContent = error.message; }
+};
+
+// The train stores pictures as 240 x 240 pixels with 2 bytes each, high byte first:
+// 5 bits red, 6 bits green and 5 bits blue. It cannot convert photos itself, so the
+// browser does that here, in both directions.
+const SIZE = 240;
+let pictureShown = '';       // id of the picture on the page
+let pictureLoading = false;
+
+// Fetches and draws the picture, if it is not the one already shown.
+async function showPicture(id) {
+  if (id === pictureShown || pictureLoading) return;
+  pictureLoading = true;
+  try {
+    const raw = new DataView(await (await call('/api/picture?id=' + id, null, 20000)).arrayBuffer());
+    const context = $('picture').getContext('2d');
+    const image = context.createImageData(SIZE, SIZE);
+    for (let i = 0; i < SIZE * SIZE; i++) {
+      const pixel = raw.getUint16(i * 2);
+      // Scale each color to 0-255. The fourth byte is the opacity.
+      image.data.set([(pixel >> 11) * 255 / 31, (pixel >> 5 & 63) * 255 / 63, (pixel & 31) * 255 / 31, 255], i * 4);
+    }
+    context.putImageData(image, 0, 0);
+    pictureShown = id;
+  } catch {}   // the next status reply starts a new attempt
+  pictureLoading = false;
+}
+
+// Shows the middle of the chosen photo as it will look on the page.
+$('photo').onchange = async () => {
+  $('chosen').hidden = true;
+  $('picturemessage').textContent = '';
+  const file = $('photo').files[0];
+  if (!file) return;
+  const photo = new Image();
+  photo.src = URL.createObjectURL(file);
+  try {
+    await photo.decode();
+    const side = Math.min(photo.naturalWidth, photo.naturalHeight);
+    const context = $('preview').getContext('2d');
+    context.imageSmoothingQuality = 'high';
+    // White behind pictures with transparent parts.
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, SIZE, SIZE);
+    context.drawImage(photo, (photo.naturalWidth - side) / 2, (photo.naturalHeight - side) / 2, side, side, 0, 0, SIZE, SIZE);
+    $('chosen').hidden = false;
+  } catch { $('picturemessage').textContent = 'This file cannot be shown as a picture. Try another one.'; }
+  URL.revokeObjectURL(photo.src);
+};
+
+// Converts the preview and sends it. The next status reply then makes every phone that
+// has the page open fetch the new picture.
+$('savepicture').onclick = async () => {
+  const pixels = $('preview').getContext('2d').getImageData(0, 0, SIZE, SIZE).data;
+  const raw = new DataView(new ArrayBuffer(SIZE * SIZE * 2));
+  for (let i = 0; i < SIZE * SIZE; i++) {
+    const [red, green, blue] = pixels.subarray(i * 4, i * 4 + 3);
+    raw.setUint16(i * 2, red >> 3 << 11 | green >> 2 << 5 | blue >> 3);
+  }
+  $('savepicture').disabled = true;
+  $('picturemessage').textContent = 'Saving…';
+  try {
+    await call('/api/picture', new Blob([raw], { type: 'application/octet-stream' }), 30000);
+    $('picturemessage').textContent = 'Saved.';
+    $('chosen').hidden = true;
+    $('photo').value = '';
+  } catch (error) { $('picturemessage').textContent = 'Not saved. ' + error.message; }
+  $('savepicture').disabled = false;
+};
+$('resetpicture').onclick = async () => {
+  try { await call('/api/picture/reset', {}); $('picturemessage').textContent = 'The original picture is back.'; }
+  catch (error) { $('picturemessage').textContent = error.message; }
 };
 
 // Searches for networks. The first request starts the search, then we ask again

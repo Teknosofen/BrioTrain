@@ -1,0 +1,2 @@
+# Pictures in raw pixel format. Changed line endings would destroy them.
+*.raw binary

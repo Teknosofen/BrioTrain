@@ -6,12 +6,14 @@
 //   Motor      speed ramp, safety stop and DRV8833 control
 //   Headlight  front WS2812 LED
 //   TrainWifi  access point and home network
+//   Picture    picture at the top of the control page
 //   WebUi      control page and HTTP API
 //
 // All settings are in include/config.h.
 
 #include "Headlight.h"
 #include "Motor.h"
+#include "Picture.h"
 #include "TrainWifi.h"
 #include "WebUi.h"
 #include "config.h"
@@ -20,6 +22,7 @@
 // Global because the web server keeps using them after setup() has finished.
 static Motor motor;
 static Headlight headlight;
+static Picture picture;
 static TrainWifi wifi;
 
 // Returns true when "interval" milliseconds have passed since it last did so.
@@ -38,9 +41,10 @@ void setup() {
     // Status messages over USB, readable with "pio device monitor".
     Serial.begin(115200);
     headlight.begin();
+    picture.begin();
     wifi.begin();
     // Last, because the web server needs the network to be up.
-    startWebUi(motor, headlight, wifi);
+    startWebUi(motor, headlight, picture, wifi);
 }
 
 // Runs over and over without any delay(), and starts each update() when it is due.

@@ -3,3 +3,5 @@
 .vscode/c_cpp_properties.json
 .vscode/launch.json
 .vscode/ipch
+# The picture built into the firmware. It may be a private photo, so it stays on this computer.
+/web/picture.raw

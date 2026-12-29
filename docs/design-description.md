@@ -157,7 +157,7 @@ is written as Python scripts; see the [model notes](../mechanics/cad/kallkod/REA
 | Dimension | Locomotive | Battery wagon |
 | --- | --- | --- |
 | Length | 95 mm | 106.5 mm |
-| Width | 36 mm (roof) | 35 mm |
+| Width | 36 mm (roof) | 34 mm |
 | Height above the rail | 49 mm | 45 mm |
 | Distance between axles | 38 mm | 38 mm |
 
@@ -194,15 +194,21 @@ The files are in `mechanics/cad/stl`, already turned for printing. The chassis i
 printed upside down. Openings that face the print bed have chamfers, 0.8 mm at the
 motors and axles, so that a widened first layer does not block the parts.
 
-1. Fit the motors in the chassis. Press the wheels on with the flat side of the hole
+1. Melt the M3 inserts into the posts under both bodies with a soldering iron, before any
+   electronics are fitted: 3 in the locomotive and 4 in the wagon. They are 6 mm long and
+   must end flush with the underside or just inside it. Let them cool before use.
+2. Fit the motors in the chassis with two M2 screws each: M2 x 16 with a pan head, cut to
+   15 mm. The heads go on the left side and the nuts in the hexagonal pockets on the right.
+   Uncut screws touch the wheels. Then press the wheels on with the flat side of the hole
    against the flat side of the shaft.
-2. Fit `xiao_stod`, with at most a drop of hot glue. It covers the rear axle slot,
+3. Fit `xiao_stod`, with at most a drop of hot glue. It covers the rear axle slot,
    so the rear motor cannot be removed with it in place.
-3. Fit S1 in the rear cab wall.
-4. Push the XIAO and the DRV8833, with cables soldered, into the body from below.
-5. Glue C1 in its pocket.
-6. Lower the body onto the chassis and fasten it with screws.
-7. Fit the antenna in the roof as described below, connect its cable and test the train.
+4. Fit S1 in the rear cab wall.
+5. Push the XIAO and the DRV8833, with cables soldered, into the body from below.
+6. Glue C1 in its pocket.
+7. Lower the body onto the chassis and fasten it from below with three M3 x 8 screws.
+   The wagon's body is held by four of the same kind. Tighten gently.
+8. Fit the antenna in the roof as described below, connect its cable and test the train.
    Glue the roof last.
 
 The antenna has its own adhesive tape. Fit it like this:
@@ -269,6 +275,17 @@ Saving or forgetting a network works in every state. Retries wait for the access
 point to be free because connecting can move the radio to another channel, which
 would interrupt whoever is driving.
 
+### Picture
+
+The page shows one picture of 240 x 240 pixels. The original is built into the firmware. The
+user's own is a file in the flash and replaces it. The browser converts photos, so the
+train only stores and sends 115,200 bytes. The
+[software notes](../software/README.md#the-raw-format) describe the format.
+
+A new picture is first saved beside the old one and takes its place only when it is
+complete, so an interrupted transfer does no harm. The train stops before saving, because
+writing to flash pauses the program for short moments.
+
 ### Several trains
 
 Every train needs its own name. Until the user chooses one, it is `BrioTrain-` and the
@@ -296,6 +313,7 @@ shown as modules because they tie the classes together.
 | `main.cpp` | Creates the objects, starts them and calls their `update()` |
 | `Motor` | Speed ramp, voltage limit, safety stop, DRV8833 signals |
 | `Headlight` | Color and on/off of the front LED, saved color |
+| `Picture` | Original picture and the user's own, receiving a new one |
 | `TrainWifi` | Train name, access point, home network, saved credentials |
 | `WebUi` | Control page, HTTP API, search for networks |
 | `config.h` | All pins and settings |
