@@ -9,7 +9,7 @@ def poly(s,mv=(0,0,0)):
     for q in t: c.InsertNextCell(3,q)
     pd.SetPoints(p); pd.SetPolys(c); n=vtk.vtkPolyDataNormals(); n.SetInputData(pd); n.SetFeatureAngle(25); n.SplittingOn(); n.Update(); return n.GetOutput()
 Y=(1,.74,.08);B=(.08,.68,.6);D_BLACK=(.12,.12,.14)
-cc={'chassi':Y,'kaross':B,'tak':Y,'motor_fram':(.72,.72,.75),'motor_bak':(.72,.72,.75),'drv8833':(.85,.12,.15),'s1':(.25,.4,.8),'c1':(.5,.2,.65),'xiao':(.1,.5,.3),'led':(.97,.97,.97),'antenn':(.9,.45,.1)}
+cc={'chassi':Y,'kaross':B,'tak':Y,'motor_fram':(.72,.72,.75),'motor_bak':(.72,.72,.75),'drv8833':(.85,.12,.15),'s1':(.25,.4,.8),'c1':(.5,.2,.65),'xiao':(.1,.5,.3),'led':(.97,.97,.97),'antenn':(.9,.45,.1),'skruv_fram':(.3,.3,.33),'skruv_bak':(.3,.3,.33),'skruv_kaross':(.3,.3,.33),'insatser':(.85,.62,.2)}
 wheels=[k for k in P if 'hjul' in k]
 def ring(x,s): return cq.Solid.makeTorus(11.1,1.0,V(x,s*13,ZA),V(0,1,0))
 def track():
@@ -29,7 +29,7 @@ z=(0,0,0)
 def look(d,cd,o=1,mv=z): return [(s,(B if 'kaross' in n else Y),o,mv) for n,s in d.items()]
 tyres=[(ring(x,s),D_BLACK,1,z) for x in(0,L) for s in(1,-1)]
 comp=[(C[k],cc[k],1,z) for k in C]
-cv={'hallare':(.2,.2,.22),'cell18650':(.85,.3,.55),'laddmodul':(.15,.35,.8),'axel1':(.7,.7,.72),'axel2':(.7,.7,.72)}
+cv={'hallare':(.2,.2,.22),'cell18650':(.85,.3,.55),'laddmodul':(.15,.35,.8),'axel1':(.7,.7,.72),'axel2':(.7,.7,.72),'skruv_kaross':(.3,.3,.33),'insatser':(.85,.62,.2)}
 wcomp=[(s,cv[n],1,z) for n,s in CV.items()]
 led=[(C['led'],cc['led'],1,z)]
 sw=[(C['s1'],cc['s1'],1,z)]
@@ -40,8 +40,10 @@ shot(look(PV,0,.25)+wcomp,f'{CAD}/bilder/vagn_genomskarning.png',(XV-160,230,140
 
 # Exploded view of the loco
 ex={'tak':(0,0,62),'kaross':(0,0,36),'xiao_stod':(0,0,14)}
-exc={'antenn':(0,0,48),'xiao':(0,0,24),'drv8833':(0,0,24),'s1':(-14,0,36),'led':(14,0,36),'c1':(0,0,16),'motor_fram':(0,0,16),'motor_bak':(0,0,22)}
-shot([(s,(B if n=='kaross' else Y),1,ex.get(n,z)) for n,s in P.items()]+tyres+[(C[k],cc[k],1,exc[k]) for k in C],f'{CAD}/bilder/lok_sprangskiss.png',(200,-210,150),(20,0,58),68,(1300,1500))
+exc={'antenn':(0,0,48),'xiao':(0,0,24),'drv8833':(0,0,24),'s1':(-14,0,36),'led':(14,0,36),'c1':(0,0,16),'motor_fram':(0,0,16),'motor_bak':(0,0,22),'insatser':(0,0,25),'skruv_kaross':(0,0,-34)}
+# Motor screws beside the raised motors: screws pulled out to the left (+Y), nuts to the right
+scr=[(s,cc[k],1,(0,24 if s.BoundingBox().ymax>0 else -24,exc[m][2])) for k,m in(('skruv_fram','motor_fram'),('skruv_bak','motor_bak')) for s in C[k].Solids()]
+shot([(s,(B if n=='kaross' else Y),1,ex.get(n,z)) for n,s in P.items()]+tyres+[(C[k],cc[k],1,exc[k]) for k in exc]+scr,f'{CAD}/bilder/lok_sprangskiss.png',(200,-210,150),(20,0,51),75,(1300,1500))
 # The cab from above without roof, and the XIAO seen from the motor side (cut at y=5)
 red=(.85,.2,.15)
 hel={'chassi':Y,'kaross':B,'xiao_stod':red}

@@ -10,8 +10,18 @@ L=38.; ZA=12.1          # axelavstånd, axelhöjd över spårbotten
 WW=3.0                  # hjulbredd
 SH=3.0                  # motor shaft diameter, measured on the real motor
 SF=2.5                  # the same shaft measured across its flat side (D-shaped)
+HC=.10                  # how much larger than the shaft the wheel holes are, found by printing hjulprov.py
+HM=.8                   # chamfer at the mouth of the wheel holes, against elephant foot on the print bed
+HI=2.5                  # how far the wheel hub reaches in towards the chassis from the inside of the wheel. The motor
+                        # screws and nuts (about 1.6 high) end 0.8 from it, so 3 would leave only 0.3
+HR=6.0                  # radius of that inner hub. It turns above the wood between the grooves, which is
+                        # ZA-3 = 9.1 below the axle, so it must stay smaller than that
 SR=SH/2+.2              # radius of the shaft slots in the chassis: 0.2 free all round
 D0,D1=25.,27.           # underside and top of the deck
+# The bodies of loco and wagon are held by M3 screws from below, in heat-set inserts in posts in the body
+IL,IR=6.0,1.85          # insert length, and radius of its hole: 0.3 smaller in diameter than the 4 mm insert
+PR=3.5                  # radius of the posts, which leaves 1.65 of plastic around the insert
+BL=8.0                  # screw length: 2 of deck + 6 of insert
 def box(x0,x1,y0,y1,z0,z1): return W().box(x1-x0,y1-y0,z1-z0,centered=False).translate((x0,y0,z0))
 def cylz(x,y,r,z0,z1): return W('XY',origin=(x,y,z0)).circle(r).extrude(z1-z0)
 def cyly(x,z,r,y0,y1): return W('XZ',origin=(x,y0,z)).circle(r).extrude(-(y1-y0))
@@ -24,6 +34,15 @@ def flare(x0,x1,y0,y1,z,c,up=1):
     e=.2  # start slightly outside the face for a clean cut
     dx,dy=x1-x0,y1-y0
     return W('XY',origin=((x0+x1)/2,(y0+y1)/2,z+up*e)).rect(dx+2*(c+e),dy+2*(c+e)).workplane(offset=-up*(c+e)).rect(dx,dy).loft(ruled=True)
+def ihole(x,y,z,top):
+    # Hole for an insert, from the body's underside at z. The insert goes in from there and ends flush.
+    # Chamfer at the mouth to centre it, 0.5 extra depth for melted plastic, then free space for the screw end.
+    h=cylz(x,y,IR,z-1,z+IL+.5).union(cylz(x,y,1.65,z,top))
+    return h.union(W('XY',origin=(x,y,z-.2)).circle(IR+.6).workplane(offset=.6).circle(IR).loft())
+def bscrew(x,y,z):      # M3 socket head screw, head 5.5 x 3, from below against the deck's underside at z
+    return cylz(x,y,1.5,z,z+BL).union(cylz(x,y,2.75,z-3,z)).val()
+def insert(x,y,z):      # drawn with the diameter of its hole; the knurls melt 0.15 into the plastic
+    return cylz(x,y,IR,z,z+IL).cut(cylz(x,y,1.5,z-1,z+IL+1)).val()
 def flarec(x,y,r,z,c):  # the same for a round hole in the deck
     return W('XY',origin=(x,y,z+.2)).circle(r+c+.2).workplane(offset=-(c+.2)).circle(r).loft()
 # ---------- komponenter ----------
@@ -41,6 +60,18 @@ mot=cq.Compound.makeCompound(rest+[sft.val()])
 C={}
 C['motor_fram']=T(mot,(0,1,0),(1,0,0),(L-13.75,0,ZA))
 C['motor_bak']=T(mot,(0,1,0),(0,0,-1),(0,0,ZA+13.75))
+# Motor screws, M2: two through each gearbox, head on the left (+Y) and nut on the right (-Y).
+# MB is the bottom of the pockets in the chassis walls. ML is the length after cutting an M2 x 16:
+# uncut it would reach the wheel hub, and an M2 x 14 only gets half way through the nut.
+MSC={'fram':((L+2.25,ZA-4),(L+2.25,ZA+4)),'bak':((-4,ZA-2.25),(4,ZA-2.25))}   # x,z of the screws
+MB,ML=6.6,15.
+def hexy(x,z,af,y0,y1): return W('XZ',origin=(x,y0,z)).polygon(6,af/math.cos(math.pi/6)).extrude(-(y1-y0))
+for n,q in MSC.items():
+    s=[]
+    for x,z in q:
+        s.append(cyly(x,z,1,MB-ML,MB).union(cyly(x,z,2,MB,MB+1.6)).val())       # pan head, 4 x 1.6
+        s.append(hexy(x,z,4,-MB-1.6,-MB).cut(cyly(x,z,1,-MB-2,-MB+1)).val())   # nut, 4 across flats, 1.6 high
+    C['skruv_'+n]=cq.Compound.makeCompound(s)
 # XIAO ESP32-C3: USB to the rear, component side towards the motor (-Y). The buttons and the
 # antenna connector are on the short edge opposite the USB port, so they end up at the front.
 # Board: x -15.27..5.68, y 11.99..12.9, z 27.8..45.58.
@@ -65,20 +96,39 @@ C['s1']=(box(-16.98,-10,SY-4,SY+4,SZ-2.5,SZ+2.5).union(cylx(SY,SZ,2.45,-22,-16.9
 C['c1']=cyly(48.75,D1-1.4+4.02,4,-5.75,5.75).val()
 xled=56.4; zled=34.
 C['led']=(cylx(0,zled,2.9,xled-1,xled).union(cylx(0,zled,2.5,xled,xled+5.2)).union(W('XY').sphere(2.5).translate((xled+5.2,0,zled)))).val()
+# ---------- outside of the body ----------
+# Made before the chassis, because the deck of the chassis gets the same outline
+def arch(r,zc,x0,x1,z0=D1): return W('YZ',origin=(x0,0,0)).moveTo(-r,z0).lineTo(-r,zc).threePointArc((0,zc+r),(r,zc)).lineTo(r,z0).close().extrude(x1-x0)
+ZC=30.3; ZT=48.5
+out=arch(16.2,ZC,5,62).faces('>X').edges('not <Z').fillet(1.5)
+for x in(17,38): out=out.union(arch(16.8,ZC,x,x+3))
+# the dome sits just in front of the roof, which reaches out over the boiler
+out=out.union(cylz(30,0,5,44,48).faces('>Z').edges().fillet(2))
+out=out.union(cylz(48,0,4,44,48.2)).union(W('XY',origin=(48,0,46.7)).circle(4).workplane(offset=1.8).circle(5.5).loft()).union(cylz(48,0,5.5,48.5,50.3).faces('>Z').edges().fillet(.6))
+out=out.union(box(-19,9.5,-17,17,D1,ZT).edges('|Z').fillet(3))
+def deck(body,z0,z1):
+    # A plate from z0 to z1 with exactly the outline of the body's underside, so that the two meet edge to edge
+    f=body.faces('<Z').vals(); assert len(f)==1
+    return W(cq.Solid.extrudeLinear(f[0].outerWire(),[],V(0,0,z0-z1))).translate((0,0,z1-f[0].Center().z))
 # ---------- chassi ----------
 SCR=[(-13.8,0),(55.5,9.5),(55.5,-9.5)]
-ch=box(-19,63,-17,17,D0,D1).edges('|Z').fillet(4)
+C['skruv_kaross']=cq.Compound.makeCompound([bscrew(x,y,D0) for x,y in SCR])
+C['insatser']=cq.Compound.makeCompound([insert(x,y,D1) for x,y in SCR])
+ch=deck(out,D0,D1)
 ch=ch.union(box(-8.6,L+6.6,-7.6,7.6,4.8,D0+.5).edges('|Z').fillet(1.5).faces('<Z').edges().chamfer(.6))
-ch=ch.union(box(53.5,62.5,-16,16,10,D0+.5).edges('|Z and >X').fillet(4).faces('<Z').edges('>X').chamfer(1.5))
+# The nose continues the front of the body downwards: same width and corners as the boiler
+ch=ch.union(box(53.5,62,-16.2,16.2,10,D0+.5).edges('|Z and >X').fillet(1.5).faces('<Z').edges('>X').chamfer(1.2))   # smaller than the corner radius, or the mesh gets holes
 ch=ch.union(box(-18.5,-13.6,-15,15,15,D0+.5).edges('|Z and <X').fillet(3))
 for s in(1,-1):
-    ch=ch.union(box(14,24,min(s*7,s*16.3),max(s*7,s*16.3),9,D0+.5).edges('|Z').edges('>Y' if s>0 else '<Y').fillet(2))
-    ch=ch.union(cylx(s*10,18.5,2.6,62,64.5)).union(cylx(s*10,18.5,4,63.8,66).faces('>X').edges().fillet(1))
+    ch=ch.union(box(14,24,min(s*7,s*16.2),max(s*7,s*16.2),9,D0+.5).edges('|Z').edges('>Y' if s>0 else '<Y').fillet(2))
+    ch=ch.union(cylx(s*10,18.5,2.6,61,64.5)).union(cylx(s*10,18.5,4,63.8,66).faces('>X').edges().fillet(1))
 ch=ch.union(box(-29,-18,-6,6,22.5,D1).edges('|Z and <X').fillet(5.5)).cut(cylz(-24,0,1.7,20,30))
 ch=ch.cut(box(7,L+4.6,-5.2,5.2,5.95,30)).cut(box(-6.3,7.01,-5.2,5.2,7.75,30)).cut(box(6.6,10,-10,10,D0-.01,30))
-for x in(0,L): ch=ch.cut(box(x-SR,x+SR,-15.4,15.4,ZA,30)).cut(cyly(x,ZA,SR,-15.4,15.4))
-for x,z in((L+2.25,ZA-4),(L+2.25,ZA+4),(-4,ZA-2.25),(4,ZA-2.25)):
-    ch=ch.cut(cyly(x,z,1.1,-9,9)).cut(cyly(x,z,2.15,6.6,9)).cut(W('XZ',origin=(x,-6.6,z)).polygon(6,4.2/math.cos(math.pi/6)).extrude(3))
+# The axle slots end 0.3 outside the shaft ends. Beside the boiler that leaves an edge of 0.9 on the deck
+SE=15.3
+for x in(0,L): ch=ch.cut(box(x-SR,x+SR,-SE,SE,ZA,30)).cut(cyly(x,ZA,SR,-SE,SE))
+for x,z in MSC['fram']+MSC['bak']:
+    ch=ch.cut(cyly(x,z,1.1,-9,9)).cut(cyly(x,z,2.15,MB,9)).cut(hexy(x,z,4.2,-MB-3,-MB))
 for x,y in SCR: ch=ch.cut(cylz(x,y,1.65,20,30)).cut(cylz(x,y,3.2,0,D0))
 # Pockets in the deck: the front one holds C1,
 # the rear one gives solder space under a boost board, if one is added
@@ -92,7 +142,8 @@ ch=ch.cut(box(*GR,D1-SB,30))
 # chassis is printed with the deck on the bed, so an elephant foot would narrow them right here.
 CF=.8
 for a in((7,L+4.6,-5.2,5.2),(-6.3,7.01,-5.2,5.2),(6.6,10,-10,10)): ch=ch.cut(flare(*a,D1,CF))
-for x in(0,L): ch=ch.cut(flare(x-SR,x+SR,-15.4,15.4,D1,CF))
+# Only 0.3 at the ends of the axle slots, to keep the edge there
+for x in(0,L): ch=ch.cut(flare(x-SR,x+SR,-SE-.3+CF,SE+.3-CF,D1,CF))
 for a in((8.2,14.5,-11.2,11.2),(45.5,52,-11.2,11.2),GR): ch=ch.cut(flare(*a,D1,.4))
 for x,y,q in[(a,b,1.65) for a,b in SCR]+[(-24,0,1.7)]: ch=ch.cut(flarec(x,y,q,D1,.4))
 # Lower XIAO support, one part glued into the groove. The rear end grips the board corner below the
@@ -103,14 +154,6 @@ stod=box(-16.85,7.0,10.3,14.2,D1-SB+.1,D1-.05)
 stod=stod.union(box(-16.85,-14.3,10.3,14.2,D1-.1,31.3).cut(box(-15.42,-14,YP,13.05,27.55,33)))
 stod=stod.union(box(4.5,7.0,10.3,YP,D1-.1,30.4))
 # ---------- kaross ----------
-def arch(r,zc,x0,x1,z0=D1): return W('YZ',origin=(x0,0,0)).moveTo(-r,z0).lineTo(-r,zc).threePointArc((0,zc+r),(r,zc)).lineTo(r,z0).close().extrude(x1-x0)
-ZC=30.3; ZT=48.5
-out=arch(16.2,ZC,5,62).faces('>X').edges('not <Z').fillet(1.5)
-for x in(17,38): out=out.union(arch(16.8,ZC,x,x+3))
-# the dome sits just in front of the roof, which reaches out over the boiler
-out=out.union(cylz(30,0,5,44,48).faces('>Z').edges().fillet(2))
-out=out.union(cylz(48,0,4,44,48.2)).union(W('XY',origin=(48,0,46.7)).circle(4).workplane(offset=1.8).circle(5.5).loft()).union(cylz(48,0,5.5,48.5,50.3).faces('>Z').edges().fillet(.6))
-out=out.union(box(-19,9.5,-17,17,D1,ZT).edges('|Z').fillet(3))
 inn=arch(14,ZC,5,59.5,D1-1).union(box(-17,7.5,-15.4,15.4,D1-1,ZT+1).edges('|Z').fillet(1))
 bd=out.cut(inn)
 # DRV8833 holder: two posts with a groove for the short edges of the board, which is pushed up from below.
@@ -130,13 +173,13 @@ xf=xf.cut(box(4,5.9,YP,13.05,D1-1,46)).cut(box(4,7.25,8,YP+.01,D1-1,43.0))
 # Rear upper L support, clear of the charge LED beside the USB port
 xb=box(-17.2,-14.3,10.3,15.7,42.0,47.1).cut(box(-15.42,-14,YP,13.05,41,45.9)).cut(box(-15.42,-14,9,YP+.01,41,43.65))
 add=add.union(xf).union(xb)
-for x,y in SCR: add=add.union(cylz(x,y,3.2,D1,38))
-add=add.union(box(-17.5,-13.8,-3.2,3.2,D1,38))
+for x,y in SCR: add=add.union(cylz(x,y,PR,D1,38))
+add=add.union(box(-17.5,-13.8,-PR,PR,D1,38))
 for s in(1,-1): add=add.union(box(55.5,60,min(s*8,s*12.7),max(s*8,s*12.7),D1,38))
 add=add.union(cylx(0,zled,4.6,xled,60))
 add=add.intersect(out)
 bd=bd.union(add)
-for x,y in SCR: bd=bd.cut(cylz(x,y,1.25,D1-1,37))
+for x,y in SCR: bd=bd.cut(ihole(x,y,D1,37))
 bd=bd.cut(cylx(0,zled,2.65,50,65))
 # Chamfers where the two boards are pushed in: this side is on the print bed too
 bd=bd.cut(flare(DG0,DG1,-13.05,-11.15,D1,.5,-1)).cut(flare(4.4,5.9,YP,13.05,D1,.5,-1))
@@ -163,12 +206,23 @@ tk=tk.union(lip)
 tk=tk.cut(box(AX0,AM,-AY,AY,40,AZ)).cut(box(AM-.1,AX1,-AY,AY,ZT+1.0,AZ))
 # Antenna and its solder joint (up to 1.8 high, about 14 from one end). That end goes to the rear.
 C['antenn']=box(AX0+.25,AX0+40.25,-10,10,AZ-.25,AZ-.05).union(box(AX0+12,AX0+18,-3,3,AZ-1.8,AZ-.2)).val()
-yi=13-WW/2
+def dhole(y0,y1,c):
+    # D-shaped shaft hole along y, c larger than the shaft in both directions, flat side towards +z
+    r=(SH+c)/2; return cyly(0,0,r,y0,y1).cut(box(-3,3,y0-1,y1+1,SF-SH/2+c/2,4))
+def mouth(y,r0,r1):
+    # 45 degree cone for the hole mouth at y: HM wider than the hole radius r0 at the face, narrowing to r1.
+    # For the D-shaped hole r1 is the distance to the flat, so that the whole edge gets a chamfer.
+    # It starts e outside the face for a clean cut.
+    e=.2; a=r0+HM+e; return W(cq.Solid.makeCone(a,r1,a-r1,V(0,y-e,0),V(0,1,0)))
+yi=13-WW/2                                               # inside of the wheel
+yh=yi-HI                                                 # inside of the hub, lies on the print bed
 def wheel():
     w=cyly(0,0,11.6,yi,yi+WW).faces('<Y or >Y').edges().chamfer(.35)
     w=w.union(cyly(0,0,4.4,yi+WW-.1,16.1).faces('>Y').edges().fillet(.9))
-    # D-shaped hole for a press fit, flat side towards +z, with a round and wider mouth
-    w=w.cut(cyly(0,0,SH/2,yi-1,15.15).cut(box(-3,3,yi-2,16,SF-SH/2,3))).cut(cyly(0,0,SH/2+.35,yi-1,yi+.5))
+    # Inner hub: a longer grip on the shaft, without making the running surface wider
+    w=w.union(cyly(0,0,HR,yh,yi+.5).faces('<Y').edges().chamfer(.4))
+    # D-shaped hole for a press fit, with a chamfered mouth
+    w=w.cut(dhole(yh-1,15.15,HC)).cut(mouth(yh,(SH+HC)/2,SF-SH/2+HC/2))
     w=w.cut(cq.Workplane(cq.Solid.makeTorus(11.1,1.05,V(0,13,0),V(0,1,0))))
     for i in range(5):
         a=math.radians(90+72*i); w=w.cut(cyly(7*math.cos(a),7*math.sin(a),2,yi+WW-1.4,20))

@@ -21,6 +21,7 @@ Two component models are read from the folder above: `MotorBody.step` and
 | `kontroll.py` | Slides the boards in, lowers the body on, puts the motors in, checks chamfers and solder space (`FRITT` = free) |
 | `kurva.py` | Wheel/groove margin on curves. Edit `L` and `w` here too if they change in `lok.py` |
 | `dragstang.py` | Loco/wagon gap on curves versus drawbar length |
+| `hjulprov.py` | Fit gauge `hjulprov.stl`: six shaft holes, to find the right `HC` for your printer |
 | `render.py` | PNG previews |
 
 After any change run `lok.py`, `vagn.py` and `kontroll.py`. There must be no `KROCK` line.
@@ -36,7 +37,7 @@ Origin on the rear axle centreline at groove bottom. X forward, Y left, Z up. Gr
 - Wagon: modelled around its own centre, moved by `XV`. Deck top `D`=19.
 
 ## Main parameters
-`L` wheelbase, `ZA` axle height, `WW` wheel width, `SH` motor shaft diameter, `SF` shaft across the flat (`lok.py`); `AX`, `ZW`, `D`, `XV` (`vagn.py`).
+`L` wheelbase, `ZA` axle height, `WW` wheel width, `SH` motor shaft diameter, `SF` shaft across the flat, `HC` extra size of the wheel holes, `HM` chamfer at their mouth, `HI` and `HR` length and radius of the inner wheel hub (`lok.py`); `AX`, `ZW`, `D`, `XV` (`vagn.py`).
 `P`/`PV` are printed parts, `C`/`CV` bought components. Many positions are still literal numbers.
 
 Names: chassi=chassis, kaross=body, tak=roof, hjul=wheel, vagn=wagon, dragstang=drawbar,
@@ -51,6 +52,13 @@ xiao_stod=lower XIAO support, antenn=antenna, hallare=cell holder, laddmodul=cha
 - The DRV8833 is held only by its short edges, because the solder holes sit right at the long ones. The front lip at the
   VM end starts above the yellow capacitor, and the posts are open around the two lowest corner holes. The two upper
   corner holes (NC and GND) slide through the grooves and must not be soldered.
+- The inner wheel hub (`HR` 6) turns 3.1 above the wood between the grooves. A radius over 9.1 would touch it.
+- The loco wheel is printed with the inner hub on the bed, so the rim starts 2.5 mm up and needs support from the bed.
+- Motor screws: M2 x 16 cut to 15 (`ML`), with a pan head and a nut at most 1.6 high. The end is then 0.6 from the wheel
+  hub. An uncut M2 x 16 reaches the hub, and an M2 x 14 only gets half way through the nut.
+- Both bodies are held by M3 x 8 socket head screws in heat-set inserts, 4 in outer diameter and 6 long (`IL`, `BL`).
+  The insert hole is 3.7 (`IR`). In the wagon the plastic towards the cell holder is only 0.85 thick.
+- The decks take their outline from the body (`deck()`), so change the body and the chassis follows.
 - Smallest curve (90 inner radius): calculated wheel margin is only 0.04, so L and WW cannot grow.
 
 ## Antenna
@@ -77,5 +85,6 @@ Never charge through the TP4056 and the XIAO at the same time.
   base to clear C1. The second choice, a WS2812 on a small board, would need a new mount.
 - Only 1 mm behind the charger module in the wagon; consider 2.5.
 - The motor shaft is D-shaped, 3.0 in diameter and 2.5 across the flat, measured. `MotorBody.step` has a round 2.5
-  shaft, so `lok.py` replaces it. The wheel hole has exactly the same size as the shaft: test print one wheel first, and
-  adjust the hole if it is too tight or too loose.
+  shaft, so `lok.py` replaces it. A wheel hole of exactly the shaft size was too tight when printed. `HC` = 0.10
+  suited the shaft in a printed `hjulprov.stl`; print it again for another printer or filament. The wagon wheels use
+  `HC` too, but are not tried on their axles yet.

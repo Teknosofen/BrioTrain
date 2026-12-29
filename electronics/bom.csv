@@ -12,3 +12,7 @@ Item,Qty,Description,Notes
 11,1,"Connector, 2-pole, polarized","J1; between wagon and locomotive; rated for at least 3 A. Suggestion: JST RCY (BEC), or XT30 for more margin"
 12,1,18650 cell holder,"In the wagon; at most 77 x 21.5 mm"
 13,1,"Stranded wire, 22, 24, 26 and 28 AWG",Colors and sizes in the cable list in docs/design-description.md
+14,4,"Screw M2 x 16, pan head, cut to 15 mm","Motors in the chassis, two per motor; head at most 4 mm wide and 1.6 mm high. Uncut it touches the wheel"
+15,4,"Nut M2, 4 mm across flats, 1.6 mm high",For the motor screws
+16,7,"Screw M3 x 8, socket head (ISO 4762)","Hold the bodies: 3 in the locomotive, 4 in the wagon; head 5.5 mm wide"
+17,7,"Heat-set insert M3, 4 mm outer diameter, 6 mm long","In the bodies: 3 in the locomotive, 4 in the wagon"
