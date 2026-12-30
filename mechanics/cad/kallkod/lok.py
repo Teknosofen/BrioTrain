@@ -19,8 +19,8 @@ HR=6.0                  # radius of that inner hub. It turns above the wood betw
 SR=SH/2+.2              # radius of the shaft slots in the chassis: 0.2 free all round
 D0,D1=25.,27.           # underside and top of the deck
 # The bodies of loco and wagon are held by M3 screws from below, in heat-set inserts in posts in the body
-IL,IR=6.0,1.85          # insert length, and radius of its hole: 0.3 smaller in diameter than the 4 mm insert
-PR=3.5                  # radius of the posts, which leaves 1.65 of plastic around the insert
+IL,IR=6.0,1.95          # insert length, and radius of its hole, found by printing insatsprov.py (insert is 4 mm)
+PR=3.5                  # radius of the posts, which leaves 1.55 of plastic around the insert
 BL=8.0                  # screw length: 2 of deck + 6 of insert
 def box(x0,x1,y0,y1,z0,z1): return W().box(x1-x0,y1-y0,z1-z0,centered=False).translate((x0,y0,z0))
 def cylz(x,y,r,z0,z1): return W('XY',origin=(x,y,z0)).circle(r).extrude(z1-z0)
@@ -34,14 +34,14 @@ def flare(x0,x1,y0,y1,z,c,up=1):
     e=.2  # start slightly outside the face for a clean cut
     dx,dy=x1-x0,y1-y0
     return W('XY',origin=((x0+x1)/2,(y0+y1)/2,z+up*e)).rect(dx+2*(c+e),dy+2*(c+e)).workplane(offset=-up*(c+e)).rect(dx,dy).loft(ruled=True)
-def ihole(x,y,z,top):
+def ihole(x,y,z,top,r=IR):
     # Hole for an insert, from the body's underside at z. The insert goes in from there and ends flush.
     # Chamfer at the mouth to centre it, 0.5 extra depth for melted plastic, then free space for the screw end.
-    h=cylz(x,y,IR,z-1,z+IL+.5).union(cylz(x,y,1.65,z,top))
-    return h.union(W('XY',origin=(x,y,z-.2)).circle(IR+.6).workplane(offset=.6).circle(IR).loft())
+    h=cylz(x,y,r,z-1,z+IL+.5).union(cylz(x,y,1.65,z,top))
+    return h.union(W('XY',origin=(x,y,z-.2)).circle(r+.6).workplane(offset=.6).circle(r).loft())
 def bscrew(x,y,z):      # M3 socket head screw, head 5.5 x 3, from below against the deck's underside at z
     return cylz(x,y,1.5,z,z+BL).union(cylz(x,y,2.75,z-3,z)).val()
-def insert(x,y,z):      # drawn with the diameter of its hole; the knurls melt 0.15 into the plastic
+def insert(x,y,z):      # drawn with the diameter of its hole; the knurls melt 0.05 into the plastic
     return cylz(x,y,IR,z,z+IL).cut(cylz(x,y,1.5,z-1,z+IL+1)).val()
 def flarec(x,y,r,z,c):  # the same for a round hole in the deck
     return W('XY',origin=(x,y,z+.2)).circle(r+c+.2).workplane(offset=-(c+.2)).circle(r).loft()

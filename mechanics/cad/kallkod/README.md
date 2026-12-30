@@ -22,6 +22,7 @@ Two component models are read from the folder above: `MotorBody.step` and
 | `kurva.py` | Wheel/groove margin on curves. Edit `L` and `w` here too if they change in `lok.py` |
 | `dragstang.py` | Loco/wagon gap on curves versus drawbar length |
 | `hjulprov.py` | Fit gauge `hjulprov.stl`: six shaft holes, to find the right `HC` for your printer |
+| `insatsprov.py` | Fit gauge `insatsprov.stl`: five insert holes, 3.5 to 3.9, to find the right `IR` for your inserts and filament |
 | `render.py` | PNG previews |
 
 After any change run `lok.py`, `vagn.py` and `kontroll.py`. There must be no `KROCK` line.
@@ -57,7 +58,8 @@ xiao_stod=lower XIAO support, antenn=antenna, hallare=cell holder, laddmodul=cha
 - Motor screws: M2 x 16 cut to 15 (`ML`), with a pan head and a nut at most 1.6 high. The end is then 0.6 from the wheel
   hub. An uncut M2 x 16 reaches the hub, and an M2 x 14 only gets half way through the nut.
 - Both bodies are held by M3 x 8 socket head screws in heat-set inserts, 4 in outer diameter and 6 long (`IL`, `BL`).
-  The insert hole is 3.7 (`IR`). In the wagon the plastic towards the cell holder is only 0.85 thick.
+  The insert hole is 3.9 (`IR`), the only one of 3.5 to 3.9 that worked well in a printed `insatsprov.stl`. In the
+  wagon the plastic towards the cell holder is only 0.75 thick.
 - The decks take their outline from the body (`deck()`), so change the body and the chassis follows.
 - Smallest curve (90 inner radius): calculated wheel margin is only 0.04, so L and WW cannot grow.
 
