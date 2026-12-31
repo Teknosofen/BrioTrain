@@ -40,7 +40,7 @@ wv=wv.cut(mouth(yi,1.5+HC/2,1.5+HC/2))   # chamfer for the axle, this side is pr
 for i in range(5):
     a=math.radians(90+72*i); wv=wv.cut(cyly(5.4*math.cos(a),5.4*math.sin(a),1.1,yi+1.8,20))
 st=box(-7,7,-4,4,0,3).union(cylz(7,0,4,0,3)).union(cylz(-7,0,4,0,3)).cut(cylz(7,0,1.75,-1,4)).cut(cylz(-7,0,1.75,-1,4)).faces('<Z or >Z').edges('%LINE').chamfer(.3)
-mv=lambda s,x=0,y=0,z=0: s.translate(V(x,y,z))
+mv=lambda s,x=0,y=0,z=0: s.translate(V(x,y,z+GB))      # the wagon stands on the same groove bottom as the loco
 PV={'vagn_chassi':mv(c.val(),XV),'vagn_kaross':mv(k.val(),XV),'dragstang':mv(st.val(),-31,0,19.25)}
 j=0
 for x in(AX,-AX):

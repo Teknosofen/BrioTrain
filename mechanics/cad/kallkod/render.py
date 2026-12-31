@@ -9,13 +9,12 @@ def poly(s,mv=(0,0,0)):
     for q in t: c.InsertNextCell(3,q)
     pd.SetPoints(p); pd.SetPolys(c); n=vtk.vtkPolyDataNormals(); n.SetInputData(pd); n.SetFeatureAngle(25); n.SplittingOn(); n.Update(); return n.GetOutput()
 Y=(1,.74,.08);B=(.08,.68,.6);D_BLACK=(.12,.12,.14)
-cc={'chassi':Y,'kaross':B,'tak':Y,'motor_fram':(.72,.72,.75),'motor_bak':(.72,.72,.75),'drv8833':(.85,.12,.15),'s1':(.25,.4,.8),'c1':(.5,.2,.65),'xiao':(.1,.5,.3),'led':(.97,.97,.97),'antenn':(.9,.45,.1),'skruv_fram':(.3,.3,.33),'skruv_bak':(.3,.3,.33),'skruv_kaross':(.3,.3,.33),'insatser':(.85,.62,.2)}
+cc={'dack':D_BLACK,'chassi':Y,'kaross':B,'tak':Y,'motor_fram':(.72,.72,.75),'motor_bak':(.72,.72,.75),'drv8833':(.85,.12,.15),'s1':(.25,.4,.8),'c1':(.5,.2,.65),'xiao':(.1,.5,.3),'led':(.97,.97,.97),'antenn':(.9,.45,.1),'skruv_fram':(.3,.3,.33),'skruv_bak':(.3,.3,.33),'skruv_kaross':(.3,.3,.33),'insatser':(.85,.62,.2)}
 wheels=[k for k in P if 'hjul' in k]
-def ring(x,s): return cq.Solid.makeTorus(11.1,1.0,V(x,s*13,ZA),V(0,1,0))
 def track():
     t=box(-75,115,-20,20,-9,3)
     for s in(1,-1): t=t.cut(box(-80,120,min(s*10,s*16),max(s*10,s*16),0,4))
-    return t.val()
+    return t.val().translate(V(0,0,GB))
 def shot(items,fn,pos,foc,scale,size=(1500,1000),up=(0,0,1)):
     r=vtk.vtkRenderer(); r.SetBackground(.96,.96,.94)
     for s,c,o,mv in items:
@@ -27,8 +26,8 @@ def shot(items,fn,pos,foc,scale,size=(1500,1000),up=(0,0,1)):
     f=vtk.vtkWindowToImageFilter(); f.SetInput(w); f.SetScale(1); f.Update(); o=vtk.vtkPNGWriter(); o.SetFileName(fn); o.SetInputConnection(f.GetOutputPort()); o.Write()
 z=(0,0,0)
 def look(d,cd,o=1,mv=z): return [(s,(B if 'kaross' in n else Y),o,mv) for n,s in d.items()]
-tyres=[(ring(x,s),D_BLACK,1,z) for x in(0,L) for s in(1,-1)]
-comp=[(C[k],cc[k],1,z) for k in C]
+tyres=[(C['dack'],D_BLACK,1,z)]
+comp=[(C[k],cc[k],1,z) for k in C if k!='dack']
 cv={'hallare':(.2,.2,.22),'cell18650':(.85,.3,.55),'laddmodul':(.15,.35,.8),'axel1':(.7,.7,.72),'axel2':(.7,.7,.72),'skruv_kaross':(.3,.3,.33),'insatser':(.85,.62,.2)}
 wcomp=[(s,cv[n],1,z) for n,s in CV.items()]
 led=[(C['led'],cc['led'],1,z)]

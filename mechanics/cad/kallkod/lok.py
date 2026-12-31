@@ -6,16 +6,23 @@ for d in('step','stl','bilder'): os.makedirs(os.path.join(CAD,d),exist_ok=True)
 import cadquery as cq, math, glob, itertools
 from cadquery import Workplane as W, Vector as V
 U=os.path.join(CAD,'')
-L=38.; ZA=12.1          # axelavstånd, axelhöjd över spårbotten
-WW=3.0                  # hjulbredd
+L=38.; ZA=12.1          # wheelbase, and axle height in the model
+WW=4.0                  # wheel width. Check it with kurva.py: 4.4 would touch the groove in the tightest curve
+# Tyres: O-rings, 25 in outer diameter and 3 thick, so 19 in inner diameter
+RS=9.7                  # radius of the seat in the wheel: stretches the ring 2 %, so that it grips
+TW=1.485                # half the thickness of the ring once it is stretched (1.5 before)
+RR=10.6                 # radius of the rim: the seat is 0.9 deep and the ring stands out 2.07
+TR=RS+2*TW              # outer radius of the fitted tyre, 12.67
+GB=ZA-TR                # height of the groove bottom, -0.57: the loco stands this much higher than z=0
+TF=.8                   # free space between the tyres and the deck
 SH=3.0                  # motor shaft diameter, measured on the real motor
 SF=2.5                  # the same shaft measured across its flat side (D-shaped)
 HC=.10                  # how much larger than the shaft the wheel holes are, found by printing hjulprov.py
 HM=.8                   # chamfer at the mouth of the wheel holes, against elephant foot on the print bed
-HI=2.5                  # how far the wheel hub reaches in towards the chassis from the inside of the wheel. The motor
-                        # screws and nuts (about 1.6 high) end 0.8 from it, so 3 would leave only 0.3
+HI=2.0                  # how far the wheel hub reaches in towards the chassis from the inside of the wheel. The motor
+                        # screws and nuts (about 1.6 high) end 0.8 from it, so 2.5 would leave only 0.3
 HR=6.0                  # radius of that inner hub. It turns above the wood between the grooves, which is
-                        # ZA-3 = 9.1 below the axle, so it must stay smaller than that
+                        # TR-3 = 9.67 below the axle, so it must stay smaller than that
 SR=SH/2+.2              # radius of the shaft slots in the chassis: 0.2 free all round
 D0,D1=25.,27.           # underside and top of the deck
 # The bodies of loco and wagon are held by M3 screws from below, in heat-set inserts in posts in the body
@@ -130,6 +137,10 @@ for x in(0,L): ch=ch.cut(box(x-SR,x+SR,-SE,SE,ZA,30)).cut(cyly(x,ZA,SR,-SE,SE))
 for x,z in MSC['fram']+MSC['bak']:
     ch=ch.cut(cyly(x,z,1.1,-9,9)).cut(cyly(x,z,2.15,MB,9)).cut(hexy(x,z,4.2,-MB-3,-MB))
 for x,y in SCR: ch=ch.cut(cylz(x,y,1.65,20,30)).cut(cylz(x,y,3.2,0,D0))
+# Hollows in the underside of the deck above the tyres, at most 0.57 deep. They end at the same
+# width as the axle slots, so that the outer edge of the deck keeps its full thickness.
+for x in(0,L):
+    for s in(1,-1): ch=ch.cut(cyly(x,ZA,TR+TF,min(s*10.6,s*SE),max(s*10.6,s*SE)).intersect(box(x-9,x+9,-20,20,D0-1,D1)))
 # Pockets in the deck: the front one holds C1,
 # the rear one gives solder space under a boost board, if one is added
 for a,b in((8.2,14.5),(45.5,52)): ch=ch.cut(box(a,b,-11.2,11.2,D1-1.4,30))
@@ -217,17 +228,21 @@ def mouth(y,r0,r1):
 yi=13-WW/2                                               # inside of the wheel
 yh=yi-HI                                                 # inside of the hub, lies on the print bed
 def wheel():
-    w=cyly(0,0,11.6,yi,yi+WW).faces('<Y or >Y').edges().chamfer(.35)
+    w=cyly(0,0,RR,yi,yi+WW).faces('<Y or >Y').edges().chamfer(.2)
     w=w.union(cyly(0,0,4.4,yi+WW-.1,16.1).faces('>Y').edges().fillet(.9))
     # Inner hub: a longer grip on the shaft, without making the running surface wider
     w=w.union(cyly(0,0,HR,yh,yi+.5).faces('<Y').edges().chamfer(.4))
     # D-shaped hole for a press fit, with a chamfered mouth
     w=w.cut(dhole(yh-1,15.15,HC)).cut(mouth(yh,(SH+HC)/2,SF-SH/2+HC/2))
-    w=w.cut(cq.Workplane(cq.Solid.makeTorus(11.1,1.05,V(0,13,0),V(0,1,0))))
+    # Seat for the tyre: flat bottom and 45 degree sides, which print well without support. The bottom is just
+    # wide enough for the round ring to rest on it and on both sides at once.
+    f=TW*math.tan(math.pi/8); o=RR+1-RS
+    w=w.cut(W('XY').polyline([(RS,13-f),(RS+o,13-f-o),(RS+o,13+f+o),(RS,13+f)]).close().revolve(360,(0,0,0),(0,1,0)))
     for i in range(5):
-        a=math.radians(90+72*i); w=w.cut(cyly(7*math.cos(a),7*math.sin(a),2,yi+WW-1.4,20))
+        a=math.radians(90+72*i); w=w.cut(cyly(6.7*math.cos(a),6.7*math.sin(a),1.9,yi+WW-1.4,20))
     return w
 wh=wheel()
+C['dack']=cq.Compound.makeCompound([cq.Solid.makeTorus(RS+TW,TW,V(x,s*13,ZA),V(0,1,0)) for x in(0,L) for s in(1,-1)])   # tyres
 P={'chassi':ch.val(),'kaross':bd.val(),'tak':tk.val(),'xiao_stod':stod.val()}
 i=0
 for x in(0,L):

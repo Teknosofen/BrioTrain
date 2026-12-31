@@ -19,7 +19,7 @@ Two component models are read from the folder above: `MotorBody.step` and
 | `lok.py` | Builds loco, prints collisions (`KROCK`) and clearances (`spel`), exports STL/STEP |
 | `vagn.py` | Same for the wagon and drawbar, plus the complete train `tag_komplett.step` |
 | `kontroll.py` | Slides the boards in, lowers the body on, puts the motors in, checks chamfers and solder space (`FRITT` = free) |
-| `kurva.py` | Wheel/groove margin on curves. Edit `L` and `w` here too if they change in `lok.py` |
+| `kurva.py` | Wheel/groove margin on curves. Edit the numbers here too if they change in `lok.py` |
 | `dragstang.py` | Loco/wagon gap on curves versus drawbar length |
 | `hjulprov.py` | Fit gauge `hjulprov.stl`: six shaft holes, to find the right `HC` for your printer |
 | `insatsprov.py` | Fit gauge `insatsprov.stl`: five insert holes, 3.5 to 3.9, to find the right `IR` for your inserts and filament |
@@ -30,15 +30,16 @@ In `kontroll.py` two lines report an overlap on purpose: `antennkontakt med kabe
 and `antennkabel under taket` contains the antenna's solder joint.
 
 ## Coordinates
-Origin on the rear axle centreline at groove bottom. X forward, Y left, Z up. Groove depth 3, so rail top is z=3.
+Origin on the rear axle centreline. X forward, Y left, Z up. The groove bottom is at z=`GB`=-0.57, because the tyres are
+larger than the ones the loco was first drawn for. Groove depth 3, so rail top is z=2.43.
 - Loco: deck top z=27 (body sits here). Rear axle x=0, front axle x=L. Axle height `ZA`.
 - XIAO on +Y, component side towards the motor, USB to the rear, buttons and antenna connector to the front. 
 - DRV8833 on -Y, component side towards the motor, inputs up, VM at the lower front corner. S1 in the rear wall,
   C1 across the deck in the front pocket.
-- Wagon: modelled around its own centre, moved by `XV`. Deck top `D`=19.
+- Wagon: modelled around its own centre with the groove bottom at 0, moved by `XV` and `GB`. Deck top `D`=19.
 
 ## Main parameters
-`L` wheelbase, `ZA` axle height, `WW` wheel width, `SH` motor shaft diameter, `SF` shaft across the flat, `HC` extra size of the wheel holes, `HM` chamfer at their mouth, `HI` and `HR` length and radius of the inner wheel hub (`lok.py`); `AX`, `ZW`, `D`, `XV` (`vagn.py`).
+`L` wheelbase, `ZA` axle height, `WW` wheel width, `RS`, `TW` and `RR` tyre seat, tyre thickness and rim, `SH` motor shaft diameter, `SF` shaft across the flat, `HC` extra size of the wheel holes, `HM` chamfer at their mouth, `HI` and `HR` length and radius of the inner wheel hub (`lok.py`); `AX`, `ZW`, `D`, `XV` (`vagn.py`).
 `P`/`PV` are printed parts, `C`/`CV` bought components. Many positions are still literal numbers.
 
 Names: chassi=chassis, kaross=body, tak=roof, hjul=wheel, vagn=wagon, dragstang=drawbar,
@@ -53,15 +54,18 @@ xiao_stod=lower XIAO support, antenn=antenna, hallare=cell holder, laddmodul=cha
 - The DRV8833 is held only by its short edges, because the solder holes sit right at the long ones. The front lip at the
   VM end starts above the yellow capacitor, and the posts are open around the two lowest corner holes. The two upper
   corner holes (NC and GND) slide through the grooves and must not be soldered.
-- The inner wheel hub (`HR` 6) turns 3.1 above the wood between the grooves. A radius over 9.1 would touch it.
-- The loco wheel is printed with the inner hub on the bed, so the rim starts 2.5 mm up and needs support from the bed.
+- The inner wheel hub (`HR` 6) turns 3.7 above the wood between the grooves. A radius over 9.7 would touch it.
+- The loco wheel is printed with the inner hub on the bed, so the rim starts 2 mm up and needs support from the bed.
 - Motor screws: M2 x 16 cut to 15 (`ML`), with a pan head and a nut at most 1.6 high. The end is then 0.6 from the wheel
   hub. An uncut M2 x 16 reaches the hub, and an M2 x 14 only gets half way through the nut.
 - Both bodies are held by M3 x 8 socket head screws in heat-set inserts, 4 in outer diameter and 6 long (`IL`, `BL`).
   The insert hole is 3.9 (`IR`), the only one of 3.5 to 3.9 that worked well in a printed `insatsprov.stl`. In the
   wagon the plastic towards the cell holder is only 0.75 thick.
 - The decks take their outline from the body (`deck()`), so change the body and the chassis follows.
-- Smallest curve (90 inner radius): calculated wheel margin is only 0.04, so L and WW cannot grow.
+- Tyres: O-rings 19 x 3 (25 outside). They are stretched 2 % on the seat, which makes the wheel 25.3 in diameter.
+  The deck has hollows above them (`TF`); without those only 0.34 would be free. At the rear left wheel the hollow
+  leaves about 0.5 of deck under the bar of `xiao_stod`, so do not make it deeper.
+- Smallest curve (90 inner radius): calculated wheel margin is only 0.11, so L and WW cannot grow.
 
 ## Antenna
 The antenna supplied with the C3 (40 x 20 mm, 80 mm cable) lies flat in the roof. Turn the end nearest the solder joint

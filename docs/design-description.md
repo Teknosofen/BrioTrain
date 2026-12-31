@@ -158,12 +158,15 @@ is written as Python scripts; see the [model notes](../mechanics/cad/kallkod/REA
 | --- | --- | --- |
 | Length | 95 mm | 106.5 mm |
 | Width | 36 mm (roof) | 34 mm |
-| Height above the rail | 49 mm | 45 mm |
+| Height above the rail | 49.5 mm | 45 mm |
 | Distance between axles | 38 mm | 38 mm |
 
 The track is assumed to have 6 mm wide and 3 mm deep grooves with 26 mm between their
 centers. In the tightest curve, 90 mm inner radius, the calculated margin for the
-locomotive's wheels is only 0.04 mm.
+locomotive's wheels is only 0.11 mm.
+
+The locomotive's tyres are O-rings, 19 mm inside and 3 mm thick. They sit slightly stretched
+in a groove in the wheel, which is then 25.3 mm in diameter. The rim is 4 mm wide.
 
 ![Placement of the parts in the locomotive](../mechanics/cad/bilder/lok_genomskarning.png)
 
@@ -199,7 +202,7 @@ motors and axles, so that a widened first layer does not block the parts.
    must end flush with the underside or just inside it. Let them cool before use.
 2. Fit the motors in the chassis with two M2 screws each: M2 x 16 with a pan head, cut to
    15 mm. The heads go on the left side and the nuts in the hexagonal pockets on the right.
-   Uncut screws touch the wheels. Then press the wheels on with the flat side of the hole
+   Uncut screws touch the wheels. Put the O-rings on the wheels, then press the wheels on with the flat side of the hole
    against the flat side of the shaft.
 3. Fit `xiao_stod`, with at most a drop of hot glue. It covers the rear axle slot,
    so the rear motor cannot be removed with it in place.
